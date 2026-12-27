@@ -4,6 +4,27 @@
 
 package org.mozilla.fenix.tabstray.ui.tabstray
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import mozilla.components.ui.icons.R as iconsR
+import org.mozilla.fenix.R
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -191,6 +212,13 @@ fun TabsTray(
             )
         },
         topBar = {
+            Column {
+                if (state.searchIconVisible) {
+                    SearchTabsField(
+                        enabled = state.searchIconEnabled,
+                        onClick = { onAction(TabsTrayAction.TabSearchClicked) },
+                    )
+                }
             TabsTrayBanner(
                 state = state,
                 onAction = onAction,
@@ -206,10 +234,12 @@ fun TabsTray(
                 onTabAutoCloseBannerDismiss = onTabAutoCloseBannerDismiss,
                 onTabAutoCloseBannerShown = onTabAutoCloseBannerShown,
             )
+            }
         },
-        floatingActionButton = {
+        bottomBar = {
             TabManagerFloatingToolbar(
                 state = state,
+                onPageSelected = onTabPageClick,
                 onAction = onAction,
                 onOpenNewNormalTabClicked = onOpenNewNormalTabClicked,
                 onOpenNewPrivateTabClicked = onOpenNewPrivateTabClicked,
@@ -220,7 +250,6 @@ fun TabsTray(
                 onDeleteAllTabsClick = onDeleteAllTabsClick,
             )
         },
-        floatingActionButtonPosition = FabPosition.Center,
     ) { paddingValues ->
         AnimatedVisibility(
             visible = state.hasTabDataLoaded,
@@ -239,7 +268,7 @@ fun TabsTray(
                             inactiveTabsState = state.inactiveTabs,
                             selectionMode = state.mode,
                             tabsTrayConfig = state.config,
-                            displayTabGroupOnboarding = state.shouldShowTabGroupOnboarding,
+                            displayTabGroupOnboarding = false,
                             enteringGroupId = state.tabGroupState.enteringGroupId,
                             onTabClose = onTabClose,
                             shouldShowInactiveTabsAutoCloseDialog = state.inactiveTabs.showAutoCloseDialog,
@@ -588,3 +617,37 @@ private fun generateFakeSyncedTab(
             inactive = false,
         ),
     )
+
+/** Safari's "Search Tabs" field above the grid. */
+@Composable
+private fun SearchTabsField(
+    enabled: Boolean,
+    onClick: () -> Unit,
+) {
+    Row(
+        modifier =
+            Modifier.statusBarsPadding()
+                .padding(horizontal = 16.dp, vertical = 8.dp)
+                .fillMaxWidth()
+                .height(36.dp)
+                .clip(RoundedCornerShape(10.dp))
+                .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                .clickable(enabled = enabled, onClick = onClick)
+                .testTag(TabsTrayTestTag.TAB_SEARCH_ICON)
+                .padding(horizontal = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            painter = painterResource(iconsR.drawable.mozac_ic_search_24),
+            contentDescription = null,
+            modifier = Modifier.size(18.dp),
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(Modifier.width(6.dp))
+        Text(
+            text = stringResource(R.string.safenix_search_tabs),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}

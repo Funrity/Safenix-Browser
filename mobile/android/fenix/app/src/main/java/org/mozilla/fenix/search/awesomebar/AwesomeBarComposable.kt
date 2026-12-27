@@ -4,6 +4,17 @@
 
 package org.mozilla.fenix.search.awesomebar
 
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Icon
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import mozilla.components.ui.icons.R as iconsR
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
@@ -118,10 +129,45 @@ class AwesomeBarComposable(
      * [Composable] fully integrated with [BrowserStore] and [BrowserToolbarStore] that will show search suggestions
      * whenever the users edits the current query in the toolbar.
      */
+    @Composable
+    fun SearchSuggestions() {
+        val isSearchActive = appStore.observeAsComposableState { it.searchState.isSearchActive }.value
+        if (isSearchActive) {
+            // Safari's search screen: a round close button on top, suggestions underneath.
+            Column(modifier.background(MaterialTheme.colorScheme.surface).fillMaxSize()) {
+                Box(
+                    modifier =
+                        Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp),
+                    contentAlignment = Alignment.CenterEnd,
+                ) {
+                    Box(
+                        modifier =
+                            Modifier.size(32.dp)
+                                .clip(CircleShape)
+                                .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                                .clickable(onClickLabel = stringResource(android.R.string.cancel)) {
+                                    appStore.dispatch(SearchEnded)
+                                },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            painter = painterResource(iconsR.drawable.mozac_ic_cross_20),
+                            contentDescription = stringResource(android.R.string.cancel),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+                SuggestionsContent(Modifier.weight(1f))
+            }
+        } else {
+            SuggestionsContent(modifier)
+        }
+    }
+
     @OptIn(ExperimentalLayoutApi::class) // for WindowInsets.isImeVisible
     @Suppress("LongMethod", "CyclomaticComplexMethod", "CognitiveComplexMethod")
     @Composable
-    fun SearchSuggestions() {
+    private fun SuggestionsContent(modifier: Modifier) {
         val deleteHistoryDelegate =
             remember(activity.getRootView(), searchStore) {
                 activity.getRootView()?.let {

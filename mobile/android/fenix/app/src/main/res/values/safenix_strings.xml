@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="safenix_favorites">Favorites</string>
+    <string name="safenix_frequent">Frequently Visited</string>
+    <string name="safenix_add">Add</string>
+    <string name="safenix_edit">Edit</string>
+    <string name="safenix_remove">Remove</string>
+    <string name="safenix_open_private">Open in private tab</string>
+    <string name="safenix_customize">Customize page</string>
+    <string name="safenix_tab_count">Tabs: %1$d</string>
+    <string name="safenix_done">Done</string>
+    <string name="safenix_edit_page">Edit</string>
+    <string name="safenix_background">Background and sections</string>
+    <string name="safenix_page_private">Private</string>
+    <string name="safenix_page_groups">Tab groups</string>
+    <string name="safenix_page_synced">From devices</string>
+    <string name="safenix_tabs">Tabs</string>
+    <string name="safenix_search_tabs">Search Tabs</string>
+    <string name="safenix_search_bookmarks">Search Bookmarks</string>
+    <string name="safenix_search_history">Search History</string>
+    <string name="safenix_new_folder">New Folder</string>
+    <string name="safenix_sort">Sort</string>
+    <string name="safenix_clear">Clear</string>
+    <string name="safenix_no_bookmarks">No Bookmarks</string>
+</resources>

@@ -128,7 +128,7 @@ internal fun Origin(
 
     CompositionLocalProvider(LocalIndication provides NoRippleIndication) {
         Box(
-            contentAlignment = Alignment.CenterStart,
+            contentAlignment = Alignment.Center,
             modifier =
                 modifier
                     .clearAndSetSemantics {
@@ -155,7 +155,7 @@ internal fun Origin(
                         shouldReactToLongClicks
                     },
         ) {
-            Column(verticalArrangement = Center) {
+            Column(verticalArrangement = Center, horizontalAlignment = Alignment.CenterHorizontally) {
                 val hasTitle = !title.isNullOrBlank()
                 if (hasTitle) {
                     Title(title = title, textGravity = textGravity)

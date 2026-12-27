@@ -6,6 +6,9 @@
 
 package org.mozilla.fenix.settings
 
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.background
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -147,6 +150,7 @@ fun IPProtectionScreen(
                     onLearnMoreClick = onLearnMoreClick,
                 )
 
+                Box(modifier = Modifier.safenixGroup()) {
                 VpnToggleRow(
                     checked =
                         status == IPProtectionStatus.Enabled ||
@@ -159,26 +163,26 @@ fun IPProtectionScreen(
                             status == IPProtectionStatus.ConnectionError,
                     onToggle = onVpnToggle,
                 )
-
-                HorizontalDivider()
-
+                }
                 if (status.isReadyToUse()) {
                     val usageQuota = state.usageQuota
                     if (usageQuota is UsageQuota.Metered) {
+                        Box(modifier = Modifier.safenixGroup()) {
                         DataLimitSection(
                             quota = usageQuota,
                             isDataLimitReached = state.proxyStatus is Authorized.DataLimitReached,
                             onLearnMoreClick = onLearnMoreClick,
                         )
-
-                        HorizontalDivider()
+                        }
                     }
 
+                    Box(modifier = Modifier.safenixGroup()) {
                     VpnLocationSection(
                         selectedLocation = state.locationState.selectedLocation,
                         onLocationClicked = onLocationClicked,
                         enabled = isLocationSelectionEnabled,
                     )
+                    }
                 } else {
                     GetStartedSection(
                         status = status,
@@ -190,7 +194,14 @@ fun IPProtectionScreen(
     }
 }
 
-private fun IPProtectionStatus.isReadyToUse() =
+@Composable
+private fun Modifier.safenixGroup(): Modifier =
+    this.fillMaxWidth()
+        .padding(horizontal = 16.dp, vertical = 8.dp)
+        .clip(RoundedCornerShape(12.dp))
+        .background(MaterialTheme.colorScheme.surfaceBright)
+
+internal fun IPProtectionStatus.isReadyToUse() =
     when (this) {
         IPProtectionStatus.Disabled,
         IPProtectionStatus.Activating,

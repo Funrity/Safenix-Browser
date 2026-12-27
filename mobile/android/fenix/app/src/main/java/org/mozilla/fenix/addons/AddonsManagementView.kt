@@ -18,7 +18,12 @@ class AddonsManagementView(
     private val onLearnMoreClicked: (link: AddonsManagerAdapterDelegate.LearnMoreLinks, addon: Addon) -> Unit,
     private val onReviewUpdateClicked: (Addon) -> Unit,
     private val onCancelUpdateClicked: (Addon) -> Unit,
+    private val onEnabledChanged: (Addon, Boolean) -> Unit = { _, _ -> },
 ) : AddonsManagerAdapterDelegate {
+
+    override fun onAddonEnabledChanged(addon: Addon, enabled: Boolean) {
+        onEnabledChanged(addon, enabled)
+    }
 
     override fun onAddonItemClicked(addon: Addon) {
         if (addon.isInstalled()) {

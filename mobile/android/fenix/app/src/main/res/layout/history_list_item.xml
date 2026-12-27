@@ -22,7 +22,7 @@
     <View
         android:id="@+id/bottom_spacer"
         android:layout_width="match_parent"
-        android:layout_height="32dp"
+        android:layout_height="20dp"
         android:visibility="gone"/>
 
     <TextView
@@ -31,7 +31,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginBottom="8dp"
-        android:layout_marginStart="16dp"
+        android:layout_marginStart="28dp"
         android:layout_marginEnd="0dp"
         android:textColor="?attr/colorOnSurface"
         android:visibility="gone"
@@ -40,5 +40,9 @@
     <org.mozilla.fenix.library.LibrarySiteItemView
         android:id="@+id/history_layout"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content" />
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
+        android:background="@drawable/safenix_row_card"
+        android:clipToOutline="true" />
 </LinearLayout>

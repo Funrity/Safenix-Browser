@@ -4,6 +4,8 @@
 
 package org.mozilla.fenix.home.toolbar
 
+import org.mozilla.fenix.components.toolbar.SafenixOpenBookmarks
+import mozilla.appservices.places.BookmarkRoot
 import android.content.Context
 import android.content.Intent
 import android.speech.RecognizerIntent
@@ -223,6 +225,13 @@ class BrowserToolbarMiddleware(
                 observeSearchStateUpdates(store)
             }
 
+            is SafenixOpenBookmarks -> {
+                navController.nav(
+                    R.id.homeFragment,
+                    NavGraphDirections.actionGlobalBookmarkFragment(BookmarkRoot.Mobile.id),
+                )
+            }
+
             is MenuClicked -> {
                 navController.nav(
                     R.id.homeFragment,
@@ -390,12 +399,7 @@ class BrowserToolbarMiddleware(
         store.dispatch(
             PageOriginUpdated(
                 PageOrigin(
-                    hint =
-                        if (isVoiceSearchEnabledForDisplayToolbar()) {
-                            R.string.search_hint_short
-                        } else {
-                            R.string.search_hint
-                        },
+                    hint = R.string.search_hint,
                     title = null,
                     url = null,
                     contextualMenuOptions = listOf(PasteFromClipboard, LoadFromClipboard),
@@ -433,14 +437,9 @@ class BrowserToolbarMiddleware(
     private fun isSpeechRecognitionAvailable() =
         Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).resolveActivity(uiContext.packageManager) != null
 
+    @Suppress("UNUSED_PARAMETER", "UnusedParameter")
     private fun buildStartPageActions(selectedSearchEngine: SearchEngine?): List<Action> {
-        return listOfNotNull(
-            BrowserToolbarSearchMiddleware.buildSearchSelector(
-                selectedSearchEngine = selectedSearchEngine,
-                searchEngineShortcuts = browserStore.state.search.searchEngineShortcuts,
-                resources = uiContext.resources,
-            )
-        )
+        return listOf(buildHomeAction(HomeToolbarAction.Menu, Source.AddressBar.PageStart))
     }
 
     private fun buildStartBrowserActions(): List<Action> =
@@ -472,9 +471,6 @@ class BrowserToolbarMiddleware(
                 HomeToolbarActionConfig(HomeToolbarAction.TabCounter) {
                     !shouldUseExpandedToolbar || !isTallWindow || isWideWindow
                 },
-                HomeToolbarActionConfig(HomeToolbarAction.Menu) {
-                    !shouldUseExpandedToolbar || !isTallWindow || isWideWindow
-                },
             )
             .filter { config ->
                 config.isVisible()
@@ -504,34 +500,34 @@ class BrowserToolbarMiddleware(
         val isWideWindow = isWideScreen()
         val isTallWindow = isTallScreen()
         val shouldUseExpandedToolbar = settings.shouldUseExpandedToolbar
-        val primarySlotAction =
-            ShortcutType.fromValue(settings.toolbarExpandedShortcutKey)?.toHomeToolbarAction()
-                ?: HomeToolbarAction.FakeBookmark
-
+        // Safari's toolbar: back, forward, share, bookmarks, tabs.
         return listOf(
-                HomeToolbarActionConfig(primarySlotAction) {
-                    shouldUseExpandedToolbar && isTallWindow && !isWideWindow
-                },
-                HomeToolbarActionConfig(HomeToolbarAction.FakeShare) {
-                    shouldUseExpandedToolbar && isTallWindow && !isWideWindow
-                },
-                HomeToolbarActionConfig(HomeToolbarAction.NewTab) {
-                    shouldUseExpandedToolbar && isTallWindow && !isWideWindow
-                },
-                HomeToolbarActionConfig(HomeToolbarAction.TabCounter) {
-                    shouldUseExpandedToolbar && isTallWindow && !isWideWindow
-                },
-                HomeToolbarActionConfig(HomeToolbarAction.Menu) {
-                    shouldUseExpandedToolbar && isTallWindow && !isWideWindow
-                },
+                HomeToolbarAction.Back,
+                HomeToolbarAction.Forward,
+                HomeToolbarAction.FakeShare,
+                HomeToolbarAction.OpenBookmarks,
+                HomeToolbarAction.TabCounter,
             )
+            .map { HomeToolbarActionConfig(it) { shouldUseExpandedToolbar && isTallWindow && !isWideWindow } }
             .filter { config ->
                 config.isVisible()
             }
             .map { config ->
-                buildHomeAction(config.action, Source.NavigationBar)
+                if (config.action == HomeToolbarAction.TabCounter) {
+                    buildTabsButton(Source.NavigationBar)
+                } else {
+                    buildHomeAction(config.action, Source.NavigationBar)
+                }
             }
     }
+
+    private fun buildTabsButton(source: Source) =
+        ActionButtonRes(
+            drawableResId = R.drawable.safenix_ic_tabs_24,
+            contentDescription = R.string.safenix_tabs,
+            onClick = TabCounterClicked(source),
+            onLongClick = buildTabCounterMenu(source),
+        )
 
     private fun buildTabCounterMenu(source: Source): CombinedEventAndMenu? {
         val currentBrowsingMode = browsingModeManager.mode
@@ -604,9 +600,7 @@ class BrowserToolbarMiddleware(
             }
                 .collect {
                     updateStartBrowserActions(store)
-                    if (ShortcutType.fromValue(settings.toolbarExpandedShortcutKey) == ShortcutType.BACK) {
-                        updateNavigationActions(store)
-                    }
+                    updateNavigationActions(store)
                 }
         }
     }
@@ -659,6 +653,7 @@ class BrowserToolbarMiddleware(
         FakeBack,
         Forward,
         FakeSummarize,
+        OpenBookmarks,
     }
 
     private data class HomeToolbarActionConfig(
@@ -734,12 +729,18 @@ class BrowserToolbarMiddleware(
             HomeToolbarAction.Menu -> {
                 val highlighted = appStore.state.supportedMenuNotifications.shouldHighlightHomeMenuButton()
                 ActionButtonRes(
-                    drawableResId = iconsR.drawable.mozac_ic_more_vertical_round_24,
+                    drawableResId = R.drawable.safenix_ic_page_menu_24,
                     contentDescription = R.string.content_description_menu,
-                    highlighted = highlighted,
                     onClick = MenuClicked(source),
                 )
             }
+
+            HomeToolbarAction.OpenBookmarks ->
+                ActionButtonRes(
+                    drawableResId = R.drawable.safenix_ic_book_24,
+                    contentDescription = R.string.library_bookmarks,
+                    onClick = SafenixOpenBookmarks,
+                )
 
             HomeToolbarAction.FakeBookmark ->
                 createFakeActionButtonRes(

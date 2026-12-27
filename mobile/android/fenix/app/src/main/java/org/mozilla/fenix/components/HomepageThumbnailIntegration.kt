@@ -4,6 +4,7 @@
 
 package org.mozilla.fenix.components
 
+import androidx.core.view.postDelayed
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -26,6 +27,8 @@ import org.mozilla.fenix.browser.browsingmode.BrowsingMode
 import org.mozilla.fenix.ext.components
 import org.mozilla.fenix.ext.isSystemInDarkTheme
 import org.mozilla.fenix.theme.getTheme
+
+private const val HOMEPAGE_DRAW_DELAY_MS = 600L
 
 /**
  * Homepage delegate to take screenshot of homepage when view loads and display as a thumbnail in tabs tray.
@@ -65,7 +68,9 @@ class HomepageThumbnailIntegration(
     }
 
     private fun homepageRequest(requestHomepageScreenshot: RequestHomepageScreenshot) {
-        view.post {
+        // Give the start page time to draw, otherwise the tab card stays blank.
+        view.postDelayed(HOMEPAGE_DRAW_DELAY_MS) {
+            if (!view.isAttachedToWindow || view.width <= 0 || view.height <= 0) return@postDelayed
             val bitmap = createBitmap(view.width, view.height)
             val canvas = Canvas(bitmap)
             canvas.drawColor(backgroundColor)

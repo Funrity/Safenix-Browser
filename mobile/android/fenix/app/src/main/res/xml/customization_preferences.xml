@@ -105,7 +105,7 @@
         app:iconSpaceReserved="false">
         <org.mozilla.fenix.settings.ToggleRadioButtonPreference
             android:key="@string/pref_key_toolbar_expanded"
-            app:sharedPreferenceKey="pref_key_toolbar_expanded"
+            app:sharedPreferenceKey="pref_key_toolbar_expanded_safenix"
             app:falseOptionTitle="@string/preference_simple_toolbar"
             app:trueOptionTitle="@string/preference_expanded_toolbar" />
     </androidx.preference.PreferenceCategory>

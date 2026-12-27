@@ -137,8 +137,6 @@ internal fun MenuListItem(
             verticalAlignment = CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(AcornTheme.layout.space.static200),
         ) {
-            MenuListItemIcon(icon, state)
-
             MenuListItemText(title, state, summary)
 
             MenuListItemNewIndicator(showNewIndicator, state)
@@ -153,6 +151,8 @@ internal fun MenuListItem(
                     tint = state.secondaryContentColor,
                 )
             }
+
+            MenuListItemIcon(icon, state)
         }
 
         MenuListItemActionButton(actionButton, onInteraction)

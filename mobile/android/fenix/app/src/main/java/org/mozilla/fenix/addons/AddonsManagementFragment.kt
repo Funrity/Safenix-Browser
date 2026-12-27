@@ -27,6 +27,7 @@ import kotlinx.coroutines.launch
 import mozilla.components.browser.state.selector.pendingExtensionUpdatesNeedingAttention
 import mozilla.components.concept.engine.webextension.InstallationMethod
 import mozilla.components.feature.addons.Addon
+import mozilla.components.feature.addons.ui.displayName
 import mozilla.components.feature.addons.AddonManager
 import mozilla.components.feature.addons.AddonManagerException
 import mozilla.components.feature.addons.R as addonsR
@@ -94,6 +95,7 @@ class AddonsManagementFragment : Fragment(R.layout.fragment_add_ons_management),
                 },
                 onReviewUpdateClicked = { showPendingExtensionUpdate(requireComponents.core.store, it.id) },
                 onCancelUpdateClicked = { cancelPendingExtensionUpdate(requireComponents.core.store, it.id) },
+                onEnabledChanged = ::setAddonEnabled,
             )
 
         val recyclerView = binding?.addOnsList
@@ -166,6 +168,40 @@ class AddonsManagementFragment : Fragment(R.layout.fragment_add_ons_management),
                     }
                 }
             }
+        }
+    }
+
+    private fun setAddonEnabled(
+        addon: Addon,
+        enabled: Boolean,
+    ) {
+        val addonManager = requireComponents.addonManager
+        val onSuccess: (Addon) -> Unit = { updated ->
+            runIfFragmentIsAttached {
+                addons = addons.map { if (it.id == updated.id) updated else it }
+                adapter?.updateAddons(addons)
+            }
+        }
+        val onError: (Throwable) -> Unit = {
+            runIfFragmentIsAttached {
+                // Put the switch back to the real state.
+                adapter?.run { notifyItemRangeChanged(0, itemCount) }
+                binding?.let {
+                    val message =
+                        if (enabled) {
+                            addonsR.string.mozac_feature_addons_failed_to_enable
+                        } else {
+                            addonsR.string.mozac_feature_addons_failed_to_disable
+                        }
+                    showSnackBar(it.root, getString(message, addon.displayName(requireContext())))
+                }
+            }
+        }
+
+        if (!enabled) {
+            addonManager.disableAddon(addon, onSuccess = onSuccess, onError = onError)
+        } else {
+            addonManager.enableAddon(addon, onSuccess = onSuccess, onError = onError)
         }
     }
 

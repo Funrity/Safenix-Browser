@@ -4,6 +4,7 @@
 
 package mozilla.components.feature.addons.ui
 
+import androidx.appcompat.widget.SwitchCompat
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Paint
@@ -332,6 +333,15 @@ class AddonsManagerAdapter(
         }
 
         holder.addButton.isInvisible = addon.isInstalled()
+
+        val enabledSwitch = holder.itemView.findViewById<SwitchCompat>(R.id.add_on_switch)
+        enabledSwitch?.setOnCheckedChangeListener(null)
+        enabledSwitch?.isVisible = addon.isInstalled() && !addon.isDisabledAsUnsupported()
+        enabledSwitch?.isChecked = addon.isEnabled()
+        enabledSwitch?.contentDescription = addonName
+        enabledSwitch?.setOnCheckedChangeListener { _, isChecked ->
+            addonsManagerDelegate.onAddonEnabledChanged(addon, isChecked)
+        }
         holder.addButton.contentDescription =
             context.getString(
                 R.string.mozac_feature_addons_install_addon_content_description_2,

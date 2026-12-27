@@ -88,6 +88,7 @@ import org.mozilla.fenix.home.recentvisits.view.RecentVisitMenuItem
 import org.mozilla.fenix.home.recentvisits.view.RecentlyVisited
 import org.mozilla.fenix.home.sessioncontrol.CollectionInteractor
 import org.mozilla.fenix.home.sessioncontrol.MessageCardInteractor
+import org.mozilla.fenix.home.safenix.SafenixStartPage
 import org.mozilla.fenix.home.setup.ui.SetupChecklist
 import org.mozilla.fenix.home.sports.ui.SportsWidget
 import org.mozilla.fenix.home.store.HeaderState
@@ -110,7 +111,6 @@ import org.mozilla.fenix.home.topsites.ui.AddShortcutBottomSheet
 import org.mozilla.fenix.home.topsites.ui.AddShortcutDialog
 import org.mozilla.fenix.home.ui.HomepageTestTag.HOMEPAGE
 import org.mozilla.fenix.theme.FirefoxTheme
-import org.mozilla.fenix.trackingprotection.TrackersBlockedCard
 import org.mozilla.fenix.utils.isLargeScreenSize
 import org.mozilla.fenix.wallpapers.WallpaperTheme
 
@@ -126,6 +126,9 @@ private const val POPULAR_SITES_TO_SHOW = 8
  * @param onMiddleSearchBarVisibilityChanged Invoked when the middle search bar is shown/hidden.
  * @param modifier [Modifier] to be applied to the layout.
  */
+// Safari's start page has no "Continue" card.
+private const val SHOW_CONTINUE_SECTION = false
+
 @Suppress("LongMethod", "CyclomaticComplexMethod", "CognitiveComplexMethod")
 @Composable
 internal fun Homepage(
@@ -137,7 +140,6 @@ internal fun Homepage(
     modifier: Modifier = Modifier,
 ) {
     val scrollState = rememberScrollState()
-    val browsingModeChanged = interactor::onPrivateModeButtonClicked
     var shortcutsDialogState by remember { mutableStateOf<DialogState>(DialogState.Closed) }
 
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
@@ -168,13 +170,7 @@ internal fun Homepage(
                 )
             }
 
-            HomepageHeader(
-                browsingMode = state.browsingMode,
-                showStoriesButton = state.headerState.showStoriesButton,
-                showButtons = state.headerState.showButtons,
-                browsingModeChanged = browsingModeChanged,
-                onStoriesTapped = { interactor.onDiscoverMoreClicked() },
-            )
+            Spacer(Modifier.height(FirefoxTheme.layout.space.static400))
 
             if (state.firstFrameDrawn) {
                 with(state) {
@@ -249,12 +245,11 @@ internal fun Homepage(
                             }
 
                             if (topSiteState != null) {
-                                TopSitesSection(
-                                    state = topSiteState,
-                                    showHeader = showTopSitesHeader,
+                                SafenixStartPage(
+                                    topSites = topSiteState.topSites,
                                     interactor = interactor,
-                                    onTopSitesItemBound = onTopSitesItemBound,
-                                    onAddShortcutClicked = {
+                                    onShown = onTopSitesItemBound,
+                                    onAdd = {
                                         context.components.appStore.dispatch(
                                             ShortcutAction.AddShortcutSheetShown(
                                                 entryPoint = AddShortcutEntryPoint.HOMEPAGE
@@ -262,30 +257,11 @@ internal fun Homepage(
                                         )
                                         shortcutsDialogState = DialogState.AddShortcutBottomSheet
                                     },
+                                    onEdit = { topSite -> interactor.onEditTopSiteClicked(topSite) },
                                 )
                             }
 
-                            if (showPrivacyReport) {
-                                TrackersBlockedCard(
-                                    trackersBlockedCount = trackersBlockedCount,
-                                    onPrivacyReportTapped = interactor::onPrivacyReportTapped,
-                                    onLongfoxEntryPointClicked = interactor::onLongfoxEntryPointClicked,
-                                    modifier = Modifier.padding(top = 16.dp),
-                                    longfoxEnabled = longfoxEnabled,
-                                    showLongfoxAnimation = showLongfoxAnimation,
-                                )
-                            }
-
-                            if (sportsWidgetState.isShown) {
-                                SportsWidget(
-                                    state = sportsWidgetState,
-                                    modifier = Modifier.padding(top = FirefoxTheme.layout.space.static500),
-                                )
-                            }
-
-                            MaybeAddSetupChecklist(setupChecklistState, interactor)
-
-                            if (recentTabs != null) {
+                            if (SHOW_CONTINUE_SECTION && recentTabs != null) {
                                 RecentTabsSection(
                                     interactor = interactor,
                                     recentTabs = recentTabs,
@@ -390,20 +366,6 @@ internal fun Homepage(
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun MaybeAddSetupChecklist(
-    setupChecklistState: SetupChecklistState?,
-    interactor: HomepageInteractor,
-) {
-    val isTabletDevice = LocalContext.current.isLargeScreenSize()
-    if (!isTabletDevice && setupChecklistState != null && setupChecklistState.isVisible) {
-        SetupChecklist(
-            setupChecklistState = setupChecklistState,
-            interactor = interactor,
-        )
     }
 }
 

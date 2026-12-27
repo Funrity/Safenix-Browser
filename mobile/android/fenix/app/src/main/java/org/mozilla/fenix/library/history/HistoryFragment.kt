@@ -4,6 +4,15 @@
 
 package org.mozilla.fenix.library.history
 
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.res.stringResource
+import mozilla.appservices.places.BookmarkRoot
+import org.mozilla.fenix.library.SafenixLibraryBottomBar
+import org.mozilla.fenix.library.SafenixLibrarySearchField
+import org.mozilla.fenix.library.SafenixLibraryTab
+import org.mozilla.fenix.library.SafenixSheetHeader
 import android.app.Dialog
 import android.content.DialogInterface
 import android.content.Intent
@@ -274,7 +283,12 @@ class HistoryFragment :
         voiceSearchFeature = VoiceSearchFeature.register(this, voiceSearchLauncher)
         lensFeature = LensFeature.register(this, lensLauncher, lensCameraPermissionLauncher)
 
+        setUpSafenixSheet()
+
         consumeFrom(historyStore) {
+            if (context?.components?.appStore?.state?.searchState?.isSearchActive != true) {
+                updateSheetToolbar()
+            }
             historyView?.update(it)
             updateDeleteMenuItemView(!it.isEmpty)
         }
@@ -286,6 +300,79 @@ class HistoryFragment :
         }
 
         startStateBindings()
+    }
+
+    /** The activity toolbar is only needed while items are selected. */
+    private fun updateSheetToolbar() {
+        val actionBar = (activity as NavHostActivity).getSupportActionBarAndInflateIfNecessary()
+        if (historyStore.state.mode is HistoryFragmentState.Mode.Editing) {
+            actionBar.show()
+        } else {
+            actionBar.hide()
+        }
+    }
+
+    private fun setUpSafenixSheet() {
+        binding.safenixHistoryHeader.setContent {
+            FirefoxTheme {
+                Surface {
+                    val mode = historyStore.observeAsComposableState { it.mode }.value
+                    val searching =
+                        requireComponents.appStore.observeAsComposableState { it.searchState.isSearchActive }.value
+                    if (mode !is HistoryFragmentState.Mode.Editing && !searching) {
+                        Column {
+                            SafenixSheetHeader(
+                                title = stringResource(R.string.library_history),
+                                selected = SafenixLibraryTab.HISTORY,
+                                onSelect = { showBookmarks() },
+                                onDone = { findNavController().popBackStack() },
+                            )
+                            SafenixLibrarySearchField(
+                                hint = stringResource(R.string.safenix_search_history),
+                                onClick = {
+                                    historyStore.dispatch(SearchClicked)
+                                    handleShowingSearchUX()
+                                },
+                            )
+                        }
+                    }
+                }
+            }
+        }
+        binding.safenixHistoryBottom.setContent {
+            FirefoxTheme {
+                val state = historyStore.observeAsComposableState { it }.value
+                val searching =
+                    requireComponents.appStore.observeAsComposableState { it.searchState.isSearchActive }.value
+                if (state.mode !is HistoryFragmentState.Mode.Editing && !searching) {
+                    SafenixLibraryBottomBar {
+                        TextButton(
+                            onClick = { historyStore.dispatch(HistoryFragmentAction.EnterEditMode) },
+                            enabled = !state.isEmpty,
+                        ) {
+                            Text(stringResource(R.string.safenix_edit))
+                        }
+                        TextButton(
+                            onClick = {
+                                DeleteConfirmationDialogFragment(onDeleteTimeRange = ::onDeleteTimeRange)
+                                    .show(childFragmentManager, null)
+                            },
+                            enabled = !state.isEmpty,
+                        ) {
+                            Text(stringResource(R.string.safenix_clear))
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private fun showBookmarks() {
+        findNavController()
+            .navigate(
+                HistoryFragmentDirections.actionGlobalBookmarkFragment(BookmarkRoot.Mobile.id),
+                NavOptions.Builder().setPopUpTo(R.id.historyFragment, true).build(),
+            )
     }
 
     private fun startStateBindings() {
@@ -312,7 +399,7 @@ class HistoryFragment :
         if (isSearchActive) {
             handleShowingSearchUX()
         } else {
-            (activity as NavHostActivity).getSupportActionBarAndInflateIfNecessary().show()
+            updateSheetToolbar()
         }
     }
 
@@ -324,6 +411,10 @@ class HistoryFragment :
                 SpannableString(getString(R.string.bookmark_menu_delete_button)).apply {
                     setTextColor(requireContext(), appcompatR.attr.colorError)
                 }
+            // With nothing selected these actions would do nothing.
+            if (historyStore.state.mode.selectedItems.isEmpty()) {
+                for (index in 0 until menu.size()) menu.getItem(index).isVisible = false
+            }
         } else {
             inflater.inflate(R.menu.history_menu, menu)
             deleteHistory = menu.findItem(R.id.history_delete)
@@ -365,7 +456,7 @@ class HistoryFragment :
                     }
                 }
 
-                share(shareTabs)
+                if (shareTabs.isNotEmpty()) share(shareTabs)
                 historyStore.dispatch(HistoryFragmentAction.ExitEditMode)
                 true
             }
@@ -527,7 +618,7 @@ class HistoryFragment :
         focusManager.clearFocus()
         keyboardController?.hide()
 
-        (activity as NavHostActivity).getSupportActionBarAndInflateIfNecessary().show()
+        updateSheetToolbar()
         binding.historyLayout.updateLayoutParams {
             (this as? ViewGroup.MarginLayoutParams)?.topMargin = 0
         }

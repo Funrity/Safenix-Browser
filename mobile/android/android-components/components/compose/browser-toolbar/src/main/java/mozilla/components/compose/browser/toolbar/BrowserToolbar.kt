@@ -5,6 +5,7 @@
 package mozilla.components.compose.browser.toolbar
 
 import androidx.annotation.StringRes
+import mozilla.components.compose.browser.toolbar.store.BrowserToolbarAction.ExitEditMode
 import androidx.compose.material3.DividerDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme

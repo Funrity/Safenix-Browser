@@ -4,6 +4,14 @@
 
 package org.mozilla.fenix.components.menu
 
+import mozilla.components.browser.state.selector.selectedTab
+import androidx.core.net.toUri
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.material3.Text
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.background
 import android.app.Dialog
 import android.content.Context
 import android.content.res.Configuration
@@ -140,7 +148,7 @@ class MenuFragment : BottomSheetDialogFragment() {
             view.setPadding(0, systemBarInsets.top, 0, systemBarInsets.bottom)
             insets
         }
-        bottomSheet.setBackgroundResource(R.drawable.bottom_sheet_with_top_rounded_corners)
+        bottomSheet.setBackgroundColor(Color.TRANSPARENT)
 
         // https://bugzilla.mozilla.org/show_bug.cgi?id=1982004
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
@@ -259,6 +267,10 @@ class MenuFragment : BottomSheetDialogFragment() {
                             bottomEnd = CornerSize(0.dp),
                         ),
                 ) {
+                    if (args.accessPoint == MenuAccessPoint.Browser) {
+                        SafenixPageHeader()
+                    }
+
                     Menu(
                         store = menuStore,
                         modifier = Modifier.testTag(MenuTestTag.MAIN_MENU),
@@ -286,6 +298,34 @@ class MenuFragment : BottomSheetDialogFragment() {
             directions = MenuFragmentDirections.actionMenuFragmentToCustomizeMenuFragment(),
             options = NavOptions.Builder().setPopUpTo(R.id.menuFragment, true).build(),
         )
+
+    @Composable
+    private fun SafenixPageHeader() {
+        val content = remember { requireComponents.core.store.state.selectedTab?.content } ?: return
+        Column(
+            modifier =
+                Modifier.fillMaxWidth()
+                    .padding(horizontal = 16.dp)
+                    .padding(bottom = 10.dp)
+                    .background(MaterialTheme.colorScheme.surfaceBright, RoundedCornerShape(12.dp))
+                    .padding(horizontal = 16.dp, vertical = 10.dp)
+        ) {
+            Text(
+                text = content.title.ifBlank { content.url },
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                text = content.url.toUri().host ?: content.url,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)

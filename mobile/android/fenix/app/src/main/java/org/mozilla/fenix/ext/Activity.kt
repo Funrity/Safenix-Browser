@@ -221,7 +221,7 @@ fun Activity.setNavigationIcon(@DrawableRes icon: Int) {
         it.setDisplayHomeAsUpEnabled(true)
         val navigationIcon =
             AppCompatResources.getDrawable(this, icon)?.apply {
-                setTint(getColorFromAttr(materialR.attr.colorOnSurface))
+                setTint(getColorFromAttr(androidx.appcompat.R.attr.colorPrimary))
             }
         it.setHomeAsUpIndicator(navigationIcon)
         it.setHomeActionContentDescription(R.string.action_bar_up_description)

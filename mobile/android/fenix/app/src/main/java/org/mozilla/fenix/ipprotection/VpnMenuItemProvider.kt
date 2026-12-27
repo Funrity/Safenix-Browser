@@ -137,7 +137,12 @@ class VpnMenuItemProvider(
                 },
             onClickEvent = MenuAction.IPProtectionToggle,
             summary = dataLimitSummary,
-            badge = MenuItemBadge(text = Text.Resource(status.badgeTextRes), state = status.badgeState),
+            badge =
+                if (status == IPProtectionStatus.AuthRequired) {
+                    null
+                } else {
+                    MenuItemBadge(text = Text.Resource(status.badgeTextRes), state = status.badgeState)
+                },
             actionButton =
                 MenuItemActionButton(
                     icon = iconsR.drawable.mozac_ic_chevron_right_24,

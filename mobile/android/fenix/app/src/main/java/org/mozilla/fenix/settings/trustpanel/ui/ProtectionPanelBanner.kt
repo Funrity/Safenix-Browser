@@ -70,18 +70,17 @@ private fun protectionPanelBannerContent(
 ): ProtectionPanelBannerContent {
     val defaultBackground = MaterialTheme.colorScheme.surfaceDimVariant
     val appName = stringResource(id = R.string.app_name_firefox)
-    val protectedTitle = stringResource(id = R.string.protection_panel_banner_protected_title, appName)
     return when {
         !isSecured ->
             ProtectionPanelBannerContent(
-                imageId = R.drawable.protection_panel_not_secure,
+                imageId = 0,
                 title = stringResource(id = R.string.protection_panel_banner_not_secure_title),
                 description = stringResource(id = R.string.protection_panel_banner_not_secure_description),
                 backgroundColor = defaultBackground,
             )
         !isTrackingProtectionEnabled ->
             ProtectionPanelBannerContent(
-                imageId = R.drawable.protection_panel_not_protected,
+                imageId = 0,
                 title = stringResource(id = R.string.protection_panel_banner_not_protected_title),
                 description =
                     stringResource(
@@ -92,9 +91,8 @@ private fun protectionPanelBannerContent(
             )
         else ->
             ProtectionPanelBannerContent(
-                imageId = R.drawable.kit_head_protection_blocker_banner,
-                title = protectedTitle,
-                description =
+                imageId = 0,
+                title =
                     if (numberOfTrackersBlocked > 0) {
                         pluralStringResource(
                             id = R.plurals.protection_panel_banner_protected_blocked_trackers_description,
@@ -104,8 +102,8 @@ private fun protectionPanelBannerContent(
                     } else {
                         stringResource(id = R.string.protection_panel_banner_protected_no_blocked_trackers_description)
                     },
+                description = null,
                 backgroundColor = defaultBackground,
-                isGradient = true,
             )
     }
 }
@@ -175,15 +173,21 @@ private fun ProtectionPanelBannerRow(
     showChevron: Boolean,
 ) {
     Row(
-        modifier = Modifier.padding(horizontal = FirefoxTheme.layout.space.static200),
+        modifier =
+            Modifier.padding(
+                horizontal = FirefoxTheme.layout.space.static200,
+                vertical = FirefoxTheme.layout.space.static200,
+            ),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Image(
-            modifier = Modifier.size(BANNER_IMAGE_SIZE),
-            painter = painterResource(id = content.imageId),
-            contentDescription = null,
-        )
+        if (content.imageId != 0) {
+            Image(
+                modifier = Modifier.size(BANNER_IMAGE_SIZE),
+                painter = painterResource(id = content.imageId),
+                contentDescription = null,
+            )
+        }
 
         Column(
             modifier = Modifier.weight(1f),

@@ -78,8 +78,8 @@ class HistoryListItemViewHolder(
 
         binding.historyLayout.urlView.text =
             when (item) {
-                is History.Regular -> URLStringUtils.toLosslessDisplayUrl(item.url)
-                is History.Metadata -> URLStringUtils.toLosslessDisplayUrl(item.url)
+                is History.Regular -> URLStringUtils.toDisplayUrl(item.url)
+                is History.Metadata -> URLStringUtils.toDisplayUrl(item.url)
                 is History.Group -> {
                     val numChildren = item.items.size - groupPendingDeletionCount
                     val stringId =
@@ -99,7 +99,7 @@ class HistoryListItemViewHolder(
 
         binding.historyLayout.setOnClickListener {
             store.dispatch(HistoryFragmentAction.HistoryItemClicked(item))
-            if (mode.selectedItems.isEmpty()) {
+            if (mode !is HistoryFragmentState.Mode.Editing) {
                 onHistoryItemClicked(item)
             }
         }
@@ -109,6 +109,11 @@ class HistoryListItemViewHolder(
         }
 
         binding.historyLayout.changeSelected(item in selectionHolder.selectedItems)
+
+        // Dark favicons stay readable on a light tile.
+        binding.historyLayout.iconView.setBackgroundResource(
+            if (item is History.Regular) R.drawable.safenix_favicon_tile else 0
+        )
 
         if (item is History.Regular && (this.item as? History.Regular)?.url != item.url) {
             binding.historyLayout.iconView.imageTintList = null
@@ -120,13 +125,22 @@ class HistoryListItemViewHolder(
             }
         }
 
-        if (mode is HistoryFragmentState.Mode.Editing) {
-            binding.historyLayout.overflowView.hideAndDisable()
-        } else {
-            binding.historyLayout.overflowView.showAndEnable()
-        }
+        // Safari has no per-row buttons: entries are removed through "Edit" or a long press.
+        binding.historyLayout.overflowView.isVisible = false
 
         this.item = item
+    }
+
+    /** Draws neighbouring rows of one day as a single grouped card. */
+    fun setGroupPosition(isFirst: Boolean, isLast: Boolean) {
+        binding.historyLayout.setBackgroundResource(
+            when {
+                isFirst && isLast -> R.drawable.safenix_row_card
+                isFirst -> R.drawable.safenix_row_top
+                isLast -> R.drawable.safenix_row_bottom
+                else -> R.drawable.safenix_row_middle
+            }
+        )
     }
 
     private fun toggleHeader(headerText: String?) {

@@ -4,6 +4,9 @@
 
 package mozilla.components.compose.menu.ui
 
+import androidx.compose.ui.unit.dp
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.MaterialTheme
@@ -34,12 +37,16 @@ internal fun ListMenuItemsGroup(
     modifier: Modifier = Modifier,
 ) {
     Column(
-        modifier = modifier.clip(shape = MaterialTheme.shapes.extraLarge).menuListGroupSemantics(items.size),
-        verticalArrangement = Arrangement.spacedBy(AcornTheme.layout.space.static25),
+        modifier =
+            modifier
+                .clip(RoundedCornerShape(12.dp))
+                .menuListGroupSemantics(items.size),
     ) {
         items.forEachIndexed { index, it ->
-            val shape = getListItemShape(itemIndex = index, totalItems = items.size)
-            val itemModifier = Modifier.clip(shape)
+            val itemModifier = Modifier
+            if (index > 0) {
+                HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
+            }
             when (it) {
                 is StandardMenuItem ->
                     MenuListItem(

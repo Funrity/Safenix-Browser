@@ -8,7 +8,10 @@
     android:id="@+id/recently_closed_nav"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="?android:attr/selectableItemBackground"
+    android:layout_marginStart="16dp"
+    android:layout_marginEnd="16dp"
+    android:background="@drawable/safenix_row_card"
+    android:foreground="?android:attr/selectableItemBackground"
     android:clickable="true"
     android:focusable="true"
     android:minHeight="@dimen/library_item_height"
@@ -39,7 +42,7 @@
         android:textColor="?attr/colorOnSurface"
         android:textSize="16sp"
         app:layout_constraintBottom_toTopOf="@+id/recently_closed_tabs_description"
-        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintEnd_toStartOf="@id/chevron"
         app:layout_constraintStart_toEndOf="@id/icon"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintVertical_chainStyle="packed"
@@ -61,4 +64,16 @@
         app:layout_constraintTop_toBottomOf="@id/recently_closed_tabs_header"
         app:layout_goneMarginEnd="@dimen/library_item_icon_margin_horizontal"
         tools:text="2 tabs" />
+
+    <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/chevron"
+        android:layout_width="20dp"
+        android:layout_height="20dp"
+        android:layout_marginEnd="12dp"
+        android:importantForAccessibility="no"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:srcCompat="@drawable/mozac_ic_chevron_right_24"
+        app:tint="?attr/colorOnSurfaceVariant" />
 </androidx.constraintlayout.widget.ConstraintLayout>

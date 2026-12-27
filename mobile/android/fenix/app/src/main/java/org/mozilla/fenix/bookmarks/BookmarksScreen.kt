@@ -7,6 +7,15 @@
 
 package org.mozilla.fenix.bookmarks
 
+import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.runtime.staticCompositionLocalOf
+import org.mozilla.fenix.library.SafenixLibraryBottomBar
+import org.mozilla.fenix.library.SafenixLibrarySearchField
+import org.mozilla.fenix.library.SafenixLibraryTab
+import org.mozilla.fenix.library.SafenixSheetHeader
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.background
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
@@ -288,16 +297,6 @@ private fun BookmarksList(store: BookmarksStore) {
                 }
             }
         },
-        floatingActionButton = {
-            if (state.canEnterSearch) {
-                FloatingActionButton(
-                    modifier = Modifier.onPlaced { fabHeight.intValue = it.size.height },
-                    icon = painterResource(iconsR.drawable.mozac_ic_search_24),
-                    contentDescription = stringResource(R.string.bookmark_search_button_content_description),
-                    onClick = { store.dispatch(SearchAction.SearchClicked) },
-                )
-            }
-        },
         topBar = {
             if (state.isSearching) {
                 BookmarksSearchTopBar(
@@ -310,7 +309,20 @@ private fun BookmarksList(store: BookmarksStore) {
                     keyboardController = keyboardController,
                 )
             } else {
-                BookmarksListTopBar(store = store)
+                Column {
+                    BookmarksListTopBar(store = store)
+                    if (state.selectedItems.isEmpty() && state.canEnterSearch) {
+                        SafenixLibrarySearchField(
+                            hint = stringResource(R.string.safenix_search_bookmarks),
+                            onClick = { store.dispatch(SearchAction.SearchClicked) },
+                        )
+                    }
+                }
+            }
+        },
+        bottomBar = {
+            if (!state.isSearching && state.selectedItems.isEmpty()) {
+                SafenixBookmarksBottomBar(store = store)
             }
         },
     ) { paddingValues ->
@@ -363,7 +375,8 @@ private fun BookmarksSearchListContent(
                 url = item.previewImageUrl,
                 description = URLStringUtils.toLosslessDisplayUrl(item.url),
                 onClick = { onBookmarkClicked(item) },
-                modifier = Modifier.width(FirefoxTheme.layout.size.containerMaxWidth).testTag(BOOKMARK_SEARCH_ITEM),
+                modifier =
+                    Modifier.width(FirefoxTheme.layout.size.containerMaxWidth).safenixCard().testTag(BOOKMARK_SEARCH_ITEM),
             )
         }
     }
@@ -411,7 +424,7 @@ private fun BookmarksListContent(
                         onClick = { dispatcher.invoke(FolderClicked(item)) },
                         beforeIconPainter = painterResource(iconsR.drawable.mozac_ic_folder_24),
                         modifier =
-                            Modifier.semantics(mergeDescendants = true) {
+                            Modifier.safenixCard().semantics(mergeDescendants = true) {
                                     if (inSelectionMode) {
                                         selected = isSelected
                                     }
@@ -439,7 +452,7 @@ private fun BookmarksListContent(
                         onLongClick = { dispatcher.invoke(FolderLongClicked(item)) },
                         beforeIconPainter = painterResource(iconsR.drawable.mozac_ic_folder_24),
                         modifier =
-                            Modifier.semantics(mergeDescendants = true) {
+                            Modifier.safenixCard().semantics(mergeDescendants = true) {
                                     if (inSelectionMode) {
                                         selected = isSelected
                                     }
@@ -499,7 +512,7 @@ private fun BookmarksListContent(
                     onClick = { dispatcher.invoke(BookmarkClicked(item)) },
                     onLongClick = { dispatcher.invoke(BookmarkLongClicked(item)) },
                     modifier =
-                        Modifier.semantics(mergeDescendants = true) {
+                        Modifier.safenixCard().semantics(mergeDescendants = true) {
                                 if (inSelectionMode) {
                                     selected = isSelected
                                 }
@@ -641,8 +654,26 @@ private fun BookmarksListTopBar(store: BookmarksStore) {
         }
     val iconColor = textColor
 
+    val isAtRoot by remember {
+        store.stateFlow.map { store.state.currentFolder.isMobileRoot }
+    }
+        .collectAsState(store.state.currentFolder.isMobileRoot)
+    val showHistory = LocalSafenixShowHistory.current
+
+    if (isAtRoot && selectedItems.isEmpty()) {
+        Column {
+            SafenixSheetHeader(
+                title = folderTitle,
+                selected = SafenixLibraryTab.BOOKMARKS,
+                onSelect = { showHistory() },
+                onDone = { store.dispatch(CloseClicked) },
+            )
+        }
+        return
+    }
+
     Box {
-        TopAppBar(
+        CenterAlignedTopAppBar(
             modifier =
                 Modifier.semantics {
                     testTagsAsResourceId = true
@@ -844,6 +875,7 @@ private fun BookmarksListTopBarActionsFolderSelections(
 }
 
 @Composable
+@Suppress("UNUSED_PARAMETER", "UnusedParameter")
 private fun BookmarksListTopBarActionsNoSelection(
     store: BookmarksStore,
     iconColor: Color,
@@ -851,42 +883,6 @@ private fun BookmarksListTopBarActionsNoSelection(
     isCurrentFolderDesktopRoot: Boolean,
     isCurrentFolderMobileRoot: Boolean,
 ) {
-    Box {
-        IconButton(
-            onClick = {
-                store.dispatch(BookmarksListMenuAction.SortMenu.SortMenuButtonClicked)
-            },
-            contentDescription = stringResource(R.string.bookmark_sort_menu_content_desc),
-        ) {
-            Icon(
-                painter = painterResource(iconsR.drawable.mozac_ic_sort_24),
-                contentDescription = null,
-                tint = iconColor,
-            )
-        }
-
-        BookmarkSortOverflowMenu(
-            showMenu = showSortMenu,
-            onDismissRequest = {
-                store.dispatch(BookmarksListMenuAction.SortMenu.SortMenuDismissed)
-            },
-            store = store,
-        )
-    }
-
-    if (!isCurrentFolderDesktopRoot) {
-        IconButton(
-            onClick = { store.dispatch(AddFolderClicked) },
-            contentDescription = stringResource(R.string.bookmark_add_new_folder_button_content_description),
-        ) {
-            Icon(
-                painter = painterResource(iconsR.drawable.mozac_ic_folder_add_24),
-                contentDescription = null,
-                tint = iconColor,
-            )
-        }
-    }
-
     if (!isCurrentFolderMobileRoot) {
         IconButton(
             onClick = { store.dispatch(CloseClicked) },
@@ -898,20 +894,56 @@ private fun BookmarksListTopBarActionsNoSelection(
                 tint = MaterialTheme.colorScheme.onSurface,
             )
         }
-    } else if (store.state.showBookmarksImport) {
+    }
+}
+
+/** Opens the history half of the library sheet. */
+internal val LocalSafenixShowHistory = staticCompositionLocalOf<() -> Unit> { {} }
+
+@Composable
+private fun SafenixBookmarksBottomBar(store: BookmarksStore) {
+    val sortMenuShown by remember { store.stateFlow.map { it.sortMenuShown } }.collectAsState(store.state.sortMenuShown)
+    val isDesktopRoot by remember {
+        store.stateFlow.map { store.state.currentFolder.isDesktopRoot }
+    }
+        .collectAsState(store.state.currentFolder.isDesktopRoot)
+
+    SafenixLibraryBottomBar {
         Box {
-            IconButton(
-                onClick = { store.dispatch(RootOverflowMenuClicked) },
-                contentDescription = stringResource(R.string.bookmark_import_bookmarks_button_content_description),
+            if (!isDesktopRoot) {
+                androidx.compose.material3.TextButton(onClick = { store.dispatch(AddFolderClicked) }) {
+                    Text(stringResource(R.string.safenix_new_folder))
+                }
+            }
+        }
+        if (store.state.showBookmarksImport && store.state.currentFolder.isMobileRoot) {
+            Box {
+                IconButton(
+                    onClick = { store.dispatch(RootOverflowMenuClicked) },
+                    contentDescription = stringResource(R.string.bookmark_import_bookmarks_button_content_description),
+                ) {
+                    Icon(
+                        painter = painterResource(iconsR.drawable.mozac_ic_ellipsis_horizontal_24),
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                    )
+                }
+
+                RootBookmarksOverflowMenu(store)
+            }
+        }
+        Box {
+            androidx.compose.material3.TextButton(
+                onClick = { store.dispatch(BookmarksListMenuAction.SortMenu.SortMenuButtonClicked) },
             ) {
-                Icon(
-                    painter = painterResource(iconsR.drawable.mozac_ic_more_vertical_round_24),
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurface,
-                )
+                Text(stringResource(R.string.safenix_sort))
             }
 
-            RootBookmarksOverflowMenu(store)
+            BookmarkSortOverflowMenu(
+                showMenu = sortMenuShown,
+                onDismissRequest = { store.dispatch(BookmarksListMenuAction.SortMenu.SortMenuDismissed) },
+                store = store,
+            )
         }
     }
 }
@@ -1086,55 +1118,23 @@ private fun RootEmptyContent(
     dispatcher: (BookmarksAction) -> Unit,
     showSignIn: Boolean,
 ) {
-    Image(
-        painter = painterResource(R.drawable.ic_kit_bookmarks_empty_state),
-        modifier = Modifier.width(204.dp).height(182.dp),
-        contentDescription = null,
-    )
-
-    Spacer(modifier = Modifier.height(FirefoxTheme.layout.space.static200))
-
-    Text(
-        text = stringResource(R.string.bookmark_empty_list_root_title),
-        color = MaterialTheme.colorScheme.onSurface,
-        style = FirefoxTheme.typography.headline6,
-        textAlign = TextAlign.Center,
-    )
-
-    Spacer(modifier = Modifier.height(FirefoxTheme.layout.space.static300))
+    FolderEmptyContent()
 
     if (showSignIn) {
         Spacer(modifier = Modifier.height(FirefoxTheme.layout.space.static200))
 
-        OutlinedButton(
-            text = stringResource(R.string.bookmark_empty_list_guest_cta),
-            onClick = { dispatcher(SignIntoSyncClicked) },
-            modifier = Modifier.heightIn(40.dp).fillMaxWidth(),
-        )
+        androidx.compose.material3.TextButton(onClick = { dispatcher(SignIntoSyncClicked) }) {
+            Text(text = stringResource(R.string.bookmark_empty_list_guest_cta))
+        }
     }
 }
 
 @Composable
 private fun FolderEmptyContent() {
-    Image(
-        painter = painterResource(R.drawable.bookmarks_folder_illustration),
-        contentDescription = null,
-    )
-
-    Spacer(modifier = Modifier.height(FirefoxTheme.layout.space.static200))
-
     Text(
-        text = stringResource(R.string.bookmark_empty_list_title),
-        color = MaterialTheme.colorScheme.onSurface,
-        style = FirefoxTheme.typography.headline6,
-    )
-
-    Spacer(modifier = Modifier.height(FirefoxTheme.layout.space.static100))
-
-    Text(
-        text = stringResource(R.string.bookmark_empty_list_folder_description),
+        text = stringResource(R.string.safenix_no_bookmarks),
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        style = FirefoxTheme.typography.body2,
+        style = FirefoxTheme.typography.headline6,
         textAlign = TextAlign.Center,
     )
 }
@@ -1251,6 +1251,13 @@ private fun FolderListOverflowMenu(
         onDismissRequest = onDismissRequest,
     )
 }
+
+/** A row drawn as its own rounded card, the way Safari lists bookmarks in dark mode. */
+@Composable
+private fun Modifier.safenixCard(): Modifier =
+    this.padding(horizontal = 16.dp, vertical = 3.dp)
+        .clip(RoundedCornerShape(12.dp))
+        .background(MaterialTheme.colorScheme.surfaceBright)
 
 @Composable
 private fun BookmarkListItemMenu(
@@ -1487,11 +1494,11 @@ private fun EditBookmarkTopBar(
     onBackClick: () -> Unit,
     onDeleteClicked: () -> Unit,
 ) {
-    TopAppBar(
+    CenterAlignedTopAppBar(
         title = {
             Text(
                 text = stringResource(R.string.edit_bookmark_fragment_title),
-                style = FirefoxTheme.typography.headline5,
+                style = MaterialTheme.typography.titleMedium,
             )
         },
         navigationIcon = {

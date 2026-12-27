@@ -30,6 +30,11 @@ class HistoryAdapter(
     // the screen should be updated into proper empty/not empty state.
     private var isEmpty = true
 
+    init {
+        // Neighbours change when pages reload, so the corners of the groups must be redrawn.
+        addOnPagesUpdatedListener { notifyItemRangeChanged(0, itemCount) }
+    }
+
     override val selectedItems
         get() = mode.selectedItems
 
@@ -128,6 +133,17 @@ class HistoryAdapter(
             }
         }
 
+        val nextTimeGroup =
+            (position + 1 until itemCount)
+                .asSequence()
+                .mapNotNull { peek(it) }
+                .firstOrNull { !isHidden(it) }
+                ?.historyTimeGroup
+        holder.setGroupPosition(
+            isFirst = timeGroup != null,
+            isLast = nextTimeGroup != current.historyTimeGroup,
+        )
+
         holder.bind(
             current,
             timeGroup,
@@ -140,8 +156,26 @@ class HistoryAdapter(
 
     /** @param pendingDeletionItems is used to filter out the items that should not be displayed. */
     fun updatePendingDeletionItems(pendingDeletionItems: Set<PendingDeletionHistory>) {
+        val changed = this.pendingDeletionItems != pendingDeletionItems
         this.pendingDeletionItems = pendingDeletionItems
+        if (changed) notifyItemRangeChanged(0, itemCount)
     }
+
+    private fun isHidden(item: History): Boolean =
+        when (item) {
+            is History.Regular ->
+                pendingDeletionItems.any { it is PendingDeletionHistory.Item && it.visitedAt == item.visitedAt }
+            is History.Group ->
+                pendingDeletionItems.any { it is PendingDeletionHistory.Group && it.visitedAt == item.visitedAt } ||
+                    item.items.all { metadata ->
+                        pendingDeletionItems.any {
+                            it is PendingDeletionHistory.MetaData &&
+                                it.key == metadata.historyMetadataKey &&
+                                it.visitedAt == metadata.visitedAt
+                        }
+                    }
+            else -> false
+        }
 
     companion object {
         private val historyDiffCallback =

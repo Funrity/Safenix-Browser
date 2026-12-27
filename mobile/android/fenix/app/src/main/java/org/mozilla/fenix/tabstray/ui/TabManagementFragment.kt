@@ -263,7 +263,6 @@ class TabManagementFragment : Fragment() {
 
         return content {
             val state by tabsTrayStore.stateFlow.collectAsState()
-            val appState by requireComponents.appStore.stateFlow.collectAsState()
             snackbarHostState = remember { SnackbarHostState() }
             SideEffect(Unit) {
                 requireComponents.appStore.state.wasLastTabClosedPrivate?.let { isPrivate ->
@@ -271,11 +270,7 @@ class TabManagementFragment : Fragment() {
                     requireComponents.appStore.dispatch(AppAction.TabStripAction.UpdateLastTabClosed(null))
                 }
             }
-            val trackersBlockedCount =
-                when (showPrivacyReport) {
-                    true -> appState.blockedTrackersState.trackersBlockedCount
-                    false -> null
-                }
+            val trackersBlockedCount: Int? = null // Safari shows no privacy pill among the tabs.
 
             BackHandler {
                 when {

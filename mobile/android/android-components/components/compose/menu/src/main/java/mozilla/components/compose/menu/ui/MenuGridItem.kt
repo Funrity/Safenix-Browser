@@ -20,6 +20,7 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.semantics.Role.Companion.Button
 import androidx.compose.ui.tooling.preview.PreviewLightDark
+import androidx.compose.ui.unit.dp
 import mozilla.components.compose.base.text.Text
 import mozilla.components.compose.base.text.value
 import mozilla.components.compose.base.theme.AcornTheme
@@ -67,6 +68,7 @@ internal fun MenuGridItem(
     val containerModifier =
         modifier
             .clip(shape)
+            .clip(androidx.compose.foundation.shape.RoundedCornerShape(16.dp))
             .background(backgroundColor)
             .menuItemClickableBehavior(
                 state = state,

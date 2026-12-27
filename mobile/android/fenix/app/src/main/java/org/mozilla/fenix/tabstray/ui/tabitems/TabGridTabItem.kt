@@ -4,6 +4,9 @@
 
 package org.mozilla.fenix.tabstray.ui.tabitems
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -174,6 +177,7 @@ private fun TabContent(
                 .tabItemGridInteractionAnimation(interactionState = interactionState)
                 .testTag(TabsTrayTestTag.TAB_ITEM_ROOT)
     ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Card(
             modifier =
                 Modifier.fillMaxWidth()
@@ -194,70 +198,57 @@ private fun TabContent(
             colors = CardDefaults.cardColors(containerColor = tabGridItemContainerColor(selectionState)),
         ) {
             Column(modifier = Modifier.aspectRatio(gridItemAspectRatio)) {
-                Header(
-                    tab = tab,
-                    selectionState = selectionState,
-                    onCloseClick = onCloseTabClick,
-                )
+                Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                    Card(
+                        modifier = Modifier.fillMaxSize(),
+                        shape = thumbnailShape,
+                    ) {
+                        Box {
+                            Thumbnail(
+                                tab = tab,
+                                size = thumbnailSize,
+                            )
 
-                Spacer(modifier = Modifier.height(FirefoxTheme.layout.space.static25))
+                            MediaPlaybackIndicator(isMediaActive = tab.isMediaActive)
+                        }
+                    }
 
-                Card(
-                    modifier =
-                        Modifier.padding(
-                            start = FirefoxTheme.layout.space.static50,
-                            end = FirefoxTheme.layout.space.static50,
-                            bottom = FirefoxTheme.layout.space.static50,
-                        ),
-                    shape = thumbnailShape,
-                ) {
-                    Box {
-                        Thumbnail(
+                    Box(
+                        modifier =
+                            Modifier.align(Alignment.TopEnd)
+
+                    ) {
+                        UtilityIcon(
                             tab = tab,
-                            size = thumbnailSize,
+                            selectionState = selectionState,
+                            onCloseClick = onCloseTabClick,
                         )
-
-                        MediaPlaybackIndicator(isMediaActive = tab.isMediaActive)
                     }
                 }
-
-                Spacer(modifier = Modifier.height(FirefoxTheme.layout.space.static50))
             }
+        }
+        Header(tab = tab)
         }
     }
 }
 
 @Composable
-private fun Header(
-    tab: TabsTrayItem.Tab,
-    selectionState: TabsTrayItemSelectionState,
-    onCloseClick: (TabsTrayItem.Tab) -> Unit,
-) {
+private fun Header(tab: TabsTrayItem.Tab) {
     Row(
-        modifier = Modifier.fillMaxWidth().wrapContentHeight(),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.Center,
     ) {
-        Spacer(modifier = Modifier.width(FirefoxTheme.layout.space.static100))
-
         TabIcon(tab = tab)
 
         Spacer(modifier = Modifier.width(FirefoxTheme.layout.space.static50))
 
         Text(
             text = tab.title.take(MAX_URI_LENGTH),
-            modifier = Modifier.weight(1f),
             color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             style = FirefoxTheme.typography.caption,
-        )
-
-        Spacer(modifier = Modifier.width(FirefoxTheme.layout.space.static50))
-
-        UtilityIcon(
-            tab = tab,
-            selectionState = selectionState,
-            onCloseClick = onCloseClick,
         )
     }
 }
@@ -327,6 +318,13 @@ private fun CloseButton(
         Icon(
             painter = painterResource(id = iconsR.drawable.mozac_ic_cross_20),
             contentDescription = null,
+            modifier =
+                Modifier.size(24.dp)
+                    .background(
+                        color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.92f),
+                        shape = CircleShape,
+                    )
+                    .padding(5.dp),
             tint = MaterialTheme.colorScheme.onSurface,
         )
     }

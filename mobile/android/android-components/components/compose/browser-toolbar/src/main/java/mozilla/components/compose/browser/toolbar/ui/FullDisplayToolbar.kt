@@ -4,10 +4,15 @@
 
 package mozilla.components.compose.browser.toolbar.ui
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.ui.draw.shadow
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.DividerDefaults
@@ -112,10 +117,16 @@ internal fun FullDisplayToolbar(
                                             else TOOLBAR_PADDING_DP
                                     }.dp,
                             )
-                            .height(48.dp)
+                            .height(50.dp)
+                            .shadow(elevation = 8.dp, shape = RoundedCornerShape(12.dp))
                             .background(
-                                color = MaterialTheme.colorScheme.surfaceContainerHighest,
-                                shape = CircleShape,
+                                color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.96f),
+                                shape = RoundedCornerShape(12.dp),
+                            )
+                            .border(
+                                width = 0.5.dp,
+                                color = MaterialTheme.colorScheme.outlineVariant,
+                                shape = RoundedCornerShape(12.dp),
                             )
                             .padding(
                                 start =
@@ -136,23 +147,44 @@ internal fun FullDisplayToolbar(
                 ) {
                     if (pageActionsStart.isNotEmpty()) {
                         ActionContainer(
-                            actions = pageActionsStart,
+                            actions = pageActionsStart.take(1),
                             onInteraction = onInteraction,
                             modifier = pageActionsStartModifier,
                         )
                     }
 
-                    Origin(
-                        hint = pageOrigin.hint,
-                        modifier = Modifier.height(56.dp).weight(1f).testTag(ADDRESSBAR_URL_BOX).then(originModifier),
-                        url = pageOrigin.url,
-                        title = pageOrigin.title,
-                        textGravity = pageOrigin.textGravity,
-                        contextualMenuOptions = pageOrigin.contextualMenuOptions,
-                        onClick = pageOrigin.onClick,
-                        onLongClick = pageOrigin.onLongClick,
-                        onInteraction = onInteraction,
-                    )
+                    // The remaining start actions (the site security lock) sit right next to the address.
+                    Row(
+                        modifier = Modifier.weight(1f),
+                        horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        val addressActions = pageActionsStart.drop(1)
+                        if (addressActions.isNotEmpty()) {
+                            ActionContainer(
+                                actions = addressActions,
+                                onInteraction = onInteraction,
+                                // The lock button's empty side padding would push the address off centre.
+                                modifier = Modifier.width(24.dp),
+                            )
+                        }
+
+                        Origin(
+                            hint = pageOrigin.hint,
+                            modifier =
+                                Modifier.height(56.dp)
+                                    .weight(1f, fill = addressActions.isEmpty())
+                                    .testTag(ADDRESSBAR_URL_BOX)
+                                    .then(originModifier),
+                            url = pageOrigin.url,
+                            title = pageOrigin.title,
+                            textGravity = pageOrigin.textGravity,
+                            contextualMenuOptions = pageOrigin.contextualMenuOptions,
+                            onClick = pageOrigin.onClick,
+                            onLongClick = pageOrigin.onLongClick,
+                            onInteraction = onInteraction,
+                        )
+                    }
 
                     if (pageActionsEnd.isNotEmpty()) {
                         ActionContainer(
@@ -174,7 +206,7 @@ internal fun FullDisplayToolbar(
                 }
             }
 
-            if (showDivider) {
+            if (showDivider && gravity == ToolbarGravity.Top) {
                 HorizontalDivider(
                     modifier =
                         Modifier.testTag(ADDRESSBAR_HORIZONTAL_DIVIDER)

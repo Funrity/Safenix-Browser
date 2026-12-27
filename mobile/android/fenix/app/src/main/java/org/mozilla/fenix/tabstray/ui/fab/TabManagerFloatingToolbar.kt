@@ -4,6 +4,15 @@
 
 package org.mozilla.fenix.tabstray.ui.fab
 
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.clickable
+import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.annotation.DrawableRes
 import androidx.annotation.VisibleForTesting
 import androidx.compose.animation.AnimatedVisibility
@@ -80,6 +89,7 @@ internal fun TabManagerFloatingToolbar(
     state: TabsTrayState,
     modifier: Modifier = Modifier,
     onAction: (TabsTrayAction) -> Unit,
+    onPageSelected: (Page) -> Unit = {},
     onOpenNewNormalTabClicked: () -> Unit,
     onOpenNewPrivateTabClicked: () -> Unit,
     onSyncedTabsFabClicked: () -> Unit,
@@ -94,53 +104,105 @@ internal fun TabManagerFloatingToolbar(
         enter = fadeIn(),
         exit = fadeOut(),
     ) {
-        Row(
-            modifier = Modifier.padding(horizontal = FirefoxTheme.layout.space.static200),
-            verticalAlignment = Alignment.CenterVertically,
+        val backDispatcher = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            color = MaterialTheme.colorScheme.surface,
         ) {
-            Box(
-                modifier = Modifier.weight(1f),
-                contentAlignment = Alignment.CenterStart,
-            ) {
-                if (state.selectedPage != Page.TabGroups) {
-                    FloatingToolbarActions(
+            Column {
+                HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
+                Row(
+                    modifier = Modifier.fillMaxWidth().navigationBarsPadding().height(52.dp).padding(horizontal = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    FloatingToolbarFAB(
                         state = state,
-                        onMenuShown = {
-                            onAction(TabsTrayAction.ThreeDotMenuShown)
+                        onOpenNewNormalTabClicked = onOpenNewNormalTabClicked,
+                        onOpenNewPrivateTabClicked = onOpenNewPrivateTabClicked,
+                        onSyncedTabsFabClicked = onSyncedTabsFabClicked,
+                        onTabGroupsFabClicked = {
+                            onAction(TabGroupAction.NewTabGroupFabClicked)
                         },
-                        onEnterMultiselectModeClick = {
-                            onAction(TabsTrayAction.EnterSelectMode)
-                        },
-                        onSelectAllTabsClick = {
-                            onAction(TabsTrayAction.SelectAllNormalTabs)
-                        },
-                        onTabSettingsClick = onTabSettingsClick,
-                        onRecentlyClosedClick = onRecentlyClosedClick,
-                        onNewTabGroupClick = {
-                            onAction(TabGroupAction.NewTabGroupMenuClicked)
-                        },
-                        onAccountSettingsClick = onAccountSettingsClick,
-                        onDeleteAllTabsClick = onDeleteAllTabsClick,
-                        onSearchClicked = {
-                            onAction(TabsTrayAction.TabSearchClicked)
-                        },
+                    )
+                    Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                        PageSwitcher(state = state, onPageSelected = onPageSelected)
+                    }
+                    if (state.selectedPage != Page.TabGroups) {
+                        FloatingToolbarActions(
+                            state = state,
+                            onMenuShown = {
+                                onAction(TabsTrayAction.ThreeDotMenuShown)
+                            },
+                            onEnterMultiselectModeClick = {
+                                onAction(TabsTrayAction.EnterSelectMode)
+                            },
+                            onSelectAllTabsClick = {
+                                onAction(TabsTrayAction.SelectAllNormalTabs)
+                            },
+                            onTabSettingsClick = onTabSettingsClick,
+                            onRecentlyClosedClick = onRecentlyClosedClick,
+                            onNewTabGroupClick = {
+                                onAction(TabGroupAction.NewTabGroupMenuClicked)
+                            },
+                            onAccountSettingsClick = onAccountSettingsClick,
+                            onDeleteAllTabsClick = onDeleteAllTabsClick,
+                        )
+                    }
+                    TextButton(
+                        text = stringResource(R.string.safenix_done),
+                        onClick = { backDispatcher?.onBackPressed() },
                     )
                 }
             }
+        }
+    }
+}
 
-            Spacer(modifier = Modifier.width(FirefoxTheme.layout.space.static100))
+/** The "N tabs" button in the middle of the bar, which switches between the tab pages. */
+@Composable
+private fun PageSwitcher(
+    state: TabsTrayState,
+    onPageSelected: (Page) -> Unit,
+) {
+    var expanded by remember { mutableStateOf(false) }
+    val privateTitle = stringResource(R.string.safenix_page_private)
+    val groupsTitle = stringResource(R.string.safenix_page_groups)
+    val syncedTitle = stringResource(R.string.safenix_page_synced)
+    val normalTitle = stringResource(R.string.safenix_tab_count, state.normalTabsState.tabCount)
+    val pages =
+        listOfNotNull(
+            Page.PrivateTabs to privateTitle,
+            Page.NormalTabs to normalTitle,
+            (Page.TabGroups to groupsTitle).takeIf { state.config.tabGroupsEnabled },
+            Page.SyncedTabs to syncedTitle,
+        )
+    val title = pages.firstOrNull { it.first == state.selectedPage }?.second ?: normalTitle
 
-            Box(
-                modifier = Modifier.weight(1f),
-                contentAlignment = Alignment.CenterEnd,
-            ) {
-                FloatingToolbarFAB(
-                    state = state,
-                    onOpenNewNormalTabClicked = onOpenNewNormalTabClicked,
-                    onOpenNewPrivateTabClicked = onOpenNewPrivateTabClicked,
-                    onSyncedTabsFabClicked = onSyncedTabsFabClicked,
-                    onTabGroupsFabClicked = {
-                        onAction(TabGroupAction.NewTabGroupFabClicked)
+    Box {
+        Row(
+            modifier = Modifier.clickable { expanded = true }.padding(horizontal = 8.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = title,
+                style = FirefoxTheme.typography.subtitle1,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+            )
+            Icon(
+                painter = painterResource(iconsR.drawable.mozac_ic_chevron_down_20),
+                contentDescription = null,
+                modifier = Modifier.padding(start = 4.dp).size(16.dp),
+                tint = MaterialTheme.colorScheme.onSurface,
+            )
+        }
+        androidx.compose.material3.DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            pages.forEach { (page, name) ->
+                DropdownMenuItem(
+                    text = { Text(name) },
+                    onClick = {
+                        expanded = false
+                        onPageSelected(page)
                     },
                 )
             }
@@ -160,7 +222,6 @@ private fun FloatingToolbarActions(
     onNewTabGroupClick: () -> Unit,
     onAccountSettingsClick: () -> Unit,
     onDeleteAllTabsClick: () -> Unit,
-    onSearchClicked: () -> Unit,
 ) {
     var showBottomAppBarMenu by remember { mutableStateOf(false) }
     var showCloseAllTabsDialog by remember { mutableStateOf(false) }
@@ -180,34 +241,8 @@ private fun FloatingToolbarActions(
             onDeleteAllTabsClick = { showCloseAllTabsDialog = true },
         )
 
-    Card(
-        modifier = Modifier.height(56.dp),
-        shape = CircleShape,
-        colors =
-            CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                contentColor = MaterialTheme.colorScheme.onSurface,
-            ),
-        elevation = CardDefaults.elevatedCardElevation(defaultElevation = 6.dp),
-    ) {
-        Row(
-            modifier = Modifier.padding(all = FirefoxTheme.layout.space.static100),
-            horizontalArrangement = Arrangement.spacedBy(FirefoxTheme.layout.space.static50),
-        ) {
-            if (state.searchIconVisible) {
-                IconButton(
-                    onClick = onSearchClicked,
-                    contentDescription = stringResource(id = R.string.tab_manager_open_tab_search),
-                    modifier = Modifier.testTag(TabsTrayTestTag.TAB_SEARCH_ICON),
-                    enabled = state.searchIconEnabled,
-                ) {
-                    Icon(
-                        painter = painterResource(iconsR.drawable.mozac_ic_search_24),
-                        contentDescription = null,
-                    )
-                }
-            }
-
+    Box {
+        Row {
             IconButton(
                 onClick = {
                     onMenuShown()
@@ -258,8 +293,6 @@ internal fun FloatingToolbarFAB(
 
     @DrawableRes val icon: Int
     val contentDescription: String
-    var colors = FloatingActionButtonDefaults.colorsPrimary()
-    var elevation = M3FloatingActionButtonDefaults.elevation()
     val onClick: () -> Unit
     var iconModifier: Modifier = Modifier
 
@@ -290,33 +323,22 @@ internal fun FloatingToolbarFAB(
                     onSyncedTabsFabClicked()
                 }
             }
-            if (isSyncDisabled) {
-                colors = FloatingActionButtonDefaults.colorsDisabled()
-                elevation =
-                    M3FloatingActionButtonDefaults.elevation(
-                        defaultElevation = 0.dp,
-                        pressedElevation = 0.dp,
-                        focusedElevation = 0.dp,
-                        hoveredElevation = 0.dp,
-                    )
-            }
             iconModifier = Modifier.animateRotation(animate = state.sync.isSyncing)
         }
     }
 
-    FloatingActionButton(
-        modifier = Modifier.testTag(TabsTrayTestTag.FAB),
-        icon = {
-            Icon(
-                painter = painterResource(id = icon),
-                contentDescription = contentDescription,
-                modifier = iconModifier,
-            )
-        },
-        colors = colors,
-        elevation = elevation,
+    IconButton(
         onClick = onClick,
-    )
+        contentDescription = contentDescription,
+        modifier = Modifier.testTag(TabsTrayTestTag.FAB),
+    ) {
+        Icon(
+            painter = painterResource(id = icon),
+            contentDescription = null,
+            modifier = iconModifier,
+            tint = MaterialTheme.colorScheme.primary,
+        )
+    }
 }
 
 /**

@@ -57,7 +57,8 @@ fun Menu(
 ) {
     Surface(
         modifier = modifier,
-        color = MaterialTheme.colorScheme.surfaceContainer,
+        color = androidx.compose.ui.graphics.Color.Transparent,
+        contentColor = MaterialTheme.colorScheme.onSurface,
     ) {
         val onInteraction: (MenuEvent) -> Unit = remember(store) { { store.dispatch(it) } }
         val menuState by store.observeAsComposableState { it }

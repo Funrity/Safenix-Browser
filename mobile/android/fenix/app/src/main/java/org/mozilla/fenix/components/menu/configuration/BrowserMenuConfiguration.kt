@@ -157,9 +157,10 @@ object BrowserMenuConfiguration {
                     items = listOf(CustomizeReaderView),
                 ),
                 MenuSectionConfiguration(
-                    id = VPN_GROUP_ID,
+                    id = LIBRARY_GROUP_ID,
                     presentationMode = Row,
-                    items = listOf(IPProtection),
+                    items = listOf(History, Bookmarks, Downloads, Passwords),
+                    name = R.string.browser_menu_section_library,
                 ),
                 MenuSectionConfiguration(
                     id = TOOLS_GROUP_ID,
@@ -189,16 +190,15 @@ object BrowserMenuConfiguration {
                     name = R.string.browser_menu_section_tools,
                 ),
                 MenuSectionConfiguration(
-                    id = LIBRARY_GROUP_ID,
-                    presentationMode = Grid,
-                    items = listOf(History, Bookmarks, Downloads, Passwords),
-                    name = R.string.browser_menu_section_library,
-                ),
-                MenuSectionConfiguration(
                     id = ACCOUNTS_AND_SETTINGS_GROUP_ID,
                     presentationMode = Row,
                     items = listOf(MozillaAccount, Settings),
                     name = R.string.browser_menu_section_accounts_and_settings,
+                ),
+                MenuSectionConfiguration(
+                    id = VPN_GROUP_ID,
+                    presentationMode = Row,
+                    items = listOf(IPProtection),
                 ),
                 MenuSectionConfiguration(
                     id = QUIT_GROUP_ID,

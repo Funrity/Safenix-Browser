@@ -141,7 +141,7 @@ private const val HEADER_ITEM_KEY = "header"
 private const val TAB_GROUP_ONBOARDING_ITEM_KEY = "tab_group_onboarding"
 
 private const val TAB_GRID_PORTRAIT_WIDTH_THRESHOLD_1 = 320
-private const val TAB_GRID_PORTRAIT_WIDTH_THRESHOLD_2 = 480
+private const val TAB_GRID_PORTRAIT_WIDTH_THRESHOLD_2 = 600
 private const val TAB_GRID_PORTRAIT_WIDTH_THRESHOLD_3 = 800
 
 private const val TAB_GRID_LANDSCAPE_WIDTH_THRESHOLD_1 = 600

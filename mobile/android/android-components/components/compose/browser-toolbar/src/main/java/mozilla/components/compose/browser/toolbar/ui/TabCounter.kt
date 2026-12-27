@@ -4,6 +4,7 @@
 
 package mozilla.components.compose.browser.toolbar.ui
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Surface
@@ -76,7 +77,7 @@ fun TabCounter(
                         testTag = TABS_COUNTER
                     },
             ) {
-                TabCounter(count, showPrivacyMask)
+                TintedTabCounter(count, showPrivacyMask)
 
                 CustomPlacementPopup(
                     isVisible = showMenu,
@@ -101,8 +102,19 @@ fun TabCounter(
                 onClick = { onInteraction(onClick) },
                 contentDescription = "", // Set internally by the TabCounter View for every count change.
             ) {
-                TabCounter(count, showPrivacyMask)
+                TintedTabCounter(count, showPrivacyMask)
             }
+    }
+}
+
+@Composable
+private fun TintedTabCounter(
+    count: Int,
+    showPrivacyMask: Boolean,
+) {
+    val colors = MaterialTheme.colorScheme
+    MaterialTheme(colorScheme = colors.copy(onSurface = LocalActionTint.current ?: colors.onSurface)) {
+        TabCounter(count, showPrivacyMask)
     }
 }
 

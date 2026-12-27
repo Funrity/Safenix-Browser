@@ -4,6 +4,8 @@
 
 package org.mozilla.fenix.bookmarks
 
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.navigation.NavOptions
 import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -206,10 +208,12 @@ class BookmarkFragment : Fragment(), SystemInsetsPaddedFragment {
         }
         return content {
             FirefoxTheme {
-                BookmarksScreen(
-                    buildStore = buildStore,
-                    appStore = requireComponents.appStore,
-                )
+                CompositionLocalProvider(LocalSafenixShowHistory provides ::showHistory) {
+                    BookmarksScreen(
+                        buildStore = buildStore,
+                        appStore = requireComponents.appStore,
+                    )
+                }
             }
         }
     }
@@ -228,6 +232,15 @@ class BookmarkFragment : Fragment(), SystemInsetsPaddedFragment {
                 importResultFlow.tryEmit(it)
             }
         }
+    }
+
+    private fun showHistory() {
+        findNavController()
+            .navigate(
+                R.id.action_global_historyFragment,
+                null,
+                NavOptions.Builder().setPopUpTo(R.id.bookmarkFragment, true).build(),
+            )
     }
 
     private fun buildToolbarStore() =

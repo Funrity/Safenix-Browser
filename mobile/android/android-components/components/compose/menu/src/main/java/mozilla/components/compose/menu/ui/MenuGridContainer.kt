@@ -58,7 +58,7 @@ internal fun MenuGridContainer(
                 .applyGridGroupStyle(isSticky, backgroundColor)
                 .menuGridGroupSemantics(displayedItems.size),
         horizontalArrangement =
-            Arrangement.spacedBy(if (isSticky) AcornTheme.layout.space.static50 else AcornTheme.layout.space.static25),
+            Arrangement.spacedBy(if (isSticky) AcornTheme.layout.space.static50 else AcornTheme.layout.space.static100),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         GridGroupContent(displayedItems, onInteraction, isSticky)

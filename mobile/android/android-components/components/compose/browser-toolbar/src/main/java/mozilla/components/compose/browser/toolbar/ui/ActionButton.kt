@@ -4,6 +4,7 @@
 
 package mozilla.components.compose.browser.toolbar.ui
 
+import androidx.compose.runtime.compositionLocalOf
 import android.graphics.drawable.Drawable
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.compose.foundation.layout.Row
@@ -36,6 +37,9 @@ import mozilla.components.compose.browser.toolbar.ui.MenuState.LongClick
 import mozilla.components.compose.browser.toolbar.ui.MenuState.None
 import mozilla.components.ui.icons.R as iconsR
 
+/** Accent color for the icons of the bottom bar; `null` keeps the default text color. */
+internal val LocalActionTint = compositionLocalOf<Color?> { null }
+
 /**
  * A clickable icon used to represent an action that can be added to the toolbar.
  *
@@ -66,12 +70,13 @@ internal fun ActionButton(
         }
     var currentMenuState by remember { mutableStateOf(None) }
     val colors = MaterialTheme.colorScheme
+    val barTint = LocalActionTint.current
     val tint =
-        remember(state, colors) {
+        remember(state, colors, barTint) {
             when (state) {
                 State.ACTIVE -> colors.tertiary
-                State.DISABLED -> colors.onSurface.copy(alpha = 0.38f)
-                State.DEFAULT -> colors.onSurface
+                State.DISABLED -> colors.onSurface.copy(alpha = 0.3f)
+                State.DEFAULT -> barTint ?: colors.onSurface
             }
         }
 

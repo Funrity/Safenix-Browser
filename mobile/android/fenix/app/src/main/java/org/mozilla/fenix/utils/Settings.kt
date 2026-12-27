@@ -579,7 +579,7 @@ class Settings(
     var currentWallpaperName by
         stringPreference(
             appContext.getPreferenceKey(R.string.pref_key_current_wallpaper),
-            default = Wallpaper.EdgeToEdge.name,
+            default = Wallpaper.Default.name,
         )
 
     /**
@@ -715,7 +715,7 @@ class Settings(
     var isTelemetryEnabled by
         booleanPreference(
             appContext.getPreferenceKey(R.string.pref_key_telemetry),
-            default = true,
+            default = false,
         )
 
     var isMarketingTelemetryEnabled by
@@ -778,7 +778,7 @@ class Settings(
     var isTermsOfUsePromptEnabled by
         booleanPreference(
             key = appContext.getPreferenceKey(R.string.pref_key_terms_prompt_enabled),
-            default = { FxNimbus.features.termsOfUsePrompt.value().enabled },
+            default = { false },
         )
 
     /** Returns true if the nimbus flag for showing the terms of use drag handle is true. */
@@ -1632,14 +1632,14 @@ class Settings(
     var shouldUseBottomToolbar by
         booleanPreference(
             key = appContext.getPreferenceKey(R.string.pref_key_toolbar_bottom),
-            default = { FxNimbus.features.defaultBottomToolbar.value().enabled },
+            default = { true },
             persistDefaultIfNotExists = true,
         )
 
     var shouldUseExpandedToolbar by
         booleanPreference(
             key = appContext.getPreferenceKey(R.string.pref_key_toolbar_expanded),
-            default = { FxNimbus.features.defaultExpandedToolbar.value().enabled },
+            default = { true },
             persistDefaultIfNotExists = true,
         )
 
@@ -3447,7 +3447,7 @@ class Settings(
     var showVoiceSearchInDisplayToolbar by
         booleanPreference(
             key = appContext.getPreferenceKey(R.string.pref_key_show_voice_search_in_display_toolbar),
-            default = { FxNimbus.features.voiceSearchInDisplayMode.value().enabled },
+            default = { true },
         )
 
     /** Whether the current URL should be shown separate from the addressbar when tapped. */

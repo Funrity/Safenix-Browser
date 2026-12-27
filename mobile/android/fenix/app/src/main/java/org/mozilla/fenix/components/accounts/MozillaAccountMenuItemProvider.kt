@@ -188,15 +188,11 @@ private val SyncState.title: Text
                     ?: Text.Resource(R.string.browser_menu_account_settings)
         }
 
-private val SyncState.summary: MenuItemSummary
+private val SyncState.summary: MenuItemSummary?
     get() =
         when (accountState) {
             NotAuthenticated,
-            Unknown ->
-                MenuItemSummary(
-                    text = Text.Resource(R.string.browser_menu_sign_in_caption_3),
-                    maxLines = 2,
-                )
+            Unknown -> null
 
             AuthenticationProblem ->
                 MenuItemSummary(

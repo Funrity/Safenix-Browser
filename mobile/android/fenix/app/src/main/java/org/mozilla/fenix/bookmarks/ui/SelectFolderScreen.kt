@@ -4,6 +4,7 @@
 
 package org.mozilla.fenix.bookmarks.ui
 
+import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -173,7 +174,7 @@ private fun SelectFolderSearchTopBar(store: BookmarksStore) {
         text = text.copy(selection = TextRange(value.length))
     }
 
-    TopAppBar(
+    CenterAlignedTopAppBar(
         title = {
             OutlinedTextField(
                 value = text,
@@ -301,11 +302,11 @@ private fun SelectFolderTopBar(store: BookmarksStore) {
             ?.let {
                 { store.dispatch(AddFolderClicked) }
             }
-    TopAppBar(
+    CenterAlignedTopAppBar(
         title = {
             Text(
                 text = stringResource(R.string.bookmark_select_folder_fragment_label),
-                style = FirefoxTheme.typography.headline5,
+                style = MaterialTheme.typography.titleMedium,
             )
         },
         navigationIcon = {

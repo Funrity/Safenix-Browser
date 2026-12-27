@@ -32,29 +32,24 @@ object HomeMenuConfiguration {
     fun sections(): List<MenuSectionConfiguration> =
         listOf(
             MenuSectionConfiguration(
-                id = PROMO_BANNER_GROUP_ID,
-                presentationMode = Row,
-                items = listOf(DefaultBrowserBanner),
-            ),
-            MenuSectionConfiguration(
-                id = VPN_GROUP_ID,
-                presentationMode = Row,
-                items = listOf(IPProtection),
-            ),
-            MenuSectionConfiguration(
                 id = EXTENSIONS_GROUP_ID,
                 presentationMode = Row,
                 items = listOf(Extensions),
             ),
             MenuSectionConfiguration(
                 id = LIBRARY_GROUP_ID,
-                presentationMode = Grid,
+                presentationMode = Row,
                 items = listOf(History, Bookmarks, Downloads, Passwords),
             ),
             MenuSectionConfiguration(
                 id = ACCOUNTS_AND_SETTINGS_GROUP_ID,
                 presentationMode = Row,
                 items = listOf(MozillaAccount, CustomizeHomepage, Settings),
+            ),
+            MenuSectionConfiguration(
+                id = VPN_GROUP_ID,
+                presentationMode = Row,
+                items = listOf(IPProtection),
             ),
             MenuSectionConfiguration(
                 id = QUIT_GROUP_ID,

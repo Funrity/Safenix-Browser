@@ -288,8 +288,9 @@ class FenixSearchMiddleware(
     ) {
         val shouldShowTrendingSearches =
             store.state.run {
-                (showTrendingSearches || showRecentSearches) &&
-                    (searchStartedForCurrentUrl || settings.enableHomepageTrendingRecentSearch)
+                showRecentSearches ||
+                    (showTrendingSearches &&
+                        (searchStartedForCurrentUrl || settings.enableHomepageTrendingRecentSearch))
             }
         val shouldShowSearchSuggestions =
             with(store.state) {

@@ -4,6 +4,7 @@
 
 package org.mozilla.fenix
 
+import org.mozilla.fenix.settings.SafenixGroupedSettings
 import android.app.assist.AssistContent
 import android.content.ComponentName
 import android.content.Context
@@ -544,6 +545,9 @@ open class HomeActivity : LocaleAwareAppCompatActivity(), NavHostActivity, Crash
 
         components.settings.seedOnboardingCompletedTimestampForDebugIfNeeded()
 
+        // Safari has no welcome screens, so Safenix starts straight on the start page.
+        components.fenixOnboarding.finish()
+
         val shouldShowOnboarding =
             !intent.isAllowedDuringOnboardingIntent(packageName) &&
                 with(components) {
@@ -725,6 +729,8 @@ open class HomeActivity : LocaleAwareAppCompatActivity(), NavHostActivity, Crash
             ),
             true,
         )
+
+        supportFragmentManager.registerFragmentLifecycleCallbacks(SafenixGroupedSettings, true)
 
         if (components.settings.showContileFeature) {
             components.core.macTopSitesUpdater.startPeriodicWork()

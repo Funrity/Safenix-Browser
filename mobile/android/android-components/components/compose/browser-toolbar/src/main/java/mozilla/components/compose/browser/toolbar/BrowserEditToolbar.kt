@@ -4,6 +4,12 @@
 
 package mozilla.components.compose.browser.toolbar
 
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.res.stringResource
+import androidx.compose.material3.Text
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.clickable
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -93,14 +99,21 @@ fun BrowserEditToolbar(
                 }
         ) {
             Row(
+                modifier = Modifier.fillMaxWidth().padding(all = AcornTheme.layout.space.static100),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+            Row(
                 modifier =
-                    Modifier.fillMaxWidth()
-                        .padding(all = 8.dp)
-                        .height(48.dp)
-                        .clip(shape = CircleShape)
+                    Modifier.weight(1f)
+                        .height(50.dp)
+                        .clip(shape = RoundedCornerShape(12.dp))
                         .background(color = MaterialTheme.colorScheme.surfaceContainerHighest),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
+                if (editActionsStart.isEmpty()) {
+                    Spacer(modifier = Modifier.width(12.dp))
+                }
+
                 ActionContainer(
                     actions = editActionsStart,
                     onInteraction = onInteraction,
@@ -121,6 +134,7 @@ fun BrowserEditToolbar(
                     actions = editActionsEnd,
                     onInteraction = onInteraction,
                 )
+            }
             }
 
             if (showDivider) {

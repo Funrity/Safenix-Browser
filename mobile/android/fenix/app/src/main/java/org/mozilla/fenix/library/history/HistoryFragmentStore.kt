@@ -136,6 +136,9 @@ sealed class HistoryFragmentAction : Action {
     /** The user has indicated that a number of history items should be deleted. */
     data class DeleteItems(val items: Set<History>) : HistoryFragmentAction()
 
+    /** The user tapped "Edit" to start selecting entries. */
+    data object EnterEditMode : HistoryFragmentAction()
+
     /** A back press event has been dispatched. */
     object BackPressed : HistoryFragmentAction()
 
@@ -224,6 +227,7 @@ private fun historyStateReducer(
             )
         }
         is HistoryFragmentAction.ExitEditMode -> state.copy(mode = HistoryFragmentState.Mode.Normal)
+        is HistoryFragmentAction.EnterEditMode -> state.copy(mode = HistoryFragmentState.Mode.Editing(emptySet()))
         is HistoryFragmentAction.EnterDeletionMode -> state.copy(isDeletingItems = true)
         is HistoryFragmentAction.ExitDeletionMode -> state.copy(isDeletingItems = false)
         is HistoryFragmentAction.StartSync -> state.copy(mode = HistoryFragmentState.Mode.Syncing)
@@ -232,7 +236,7 @@ private fun historyStateReducer(
         is HistoryFragmentAction.UpdatePendingDeletionItems ->
             state.copy(pendingDeletionItems = action.pendingDeletionItems)
         is HistoryFragmentAction.HistoryItemClicked -> {
-            if (state.mode.selectedItems.isEmpty() || state.mode is HistoryFragmentState.Mode.Syncing) {
+            if (state.mode !is HistoryFragmentState.Mode.Editing) {
                 state
             } else {
                 if (state.mode.selectedItems.contains(action.item)) {

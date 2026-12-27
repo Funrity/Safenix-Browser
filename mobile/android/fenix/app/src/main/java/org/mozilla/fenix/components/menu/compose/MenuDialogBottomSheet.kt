@@ -41,7 +41,7 @@ fun MenuDialogBottomSheet(
     menuHandleState: MenuHandleState,
     snackbarHostState: SnackbarHostState,
     cornerShape: Shape =
-        MaterialTheme.shapes.large.copy(
+        MaterialTheme.shapes.extraLarge.copy(
             bottomStart = CornerSize(0.dp),
             bottomEnd = CornerSize(0.dp),
         ),
@@ -83,7 +83,7 @@ private fun MenuBottomSheetHandle(
     contentDescription: String,
     isMenuDragBarDark: Boolean = false,
     cornerShape: Shape =
-        MaterialTheme.shapes.large.copy(
+        MaterialTheme.shapes.extraLarge.copy(
             bottomStart = CornerSize(0.dp),
             bottomEnd = CornerSize(0.dp),
         ),

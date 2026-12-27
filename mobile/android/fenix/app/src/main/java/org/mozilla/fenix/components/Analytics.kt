@@ -148,7 +148,7 @@ class Analytics(
             promptConfiguration =
                 CrashReporter.PromptConfiguration(
                     appName = context.getString(R.string.app_name),
-                    organizationName = "Mozilla",
+                    organizationName = "Safenix",
                 ),
             enabled = true,
             nonFatalCrashIntent = pendingIntent,

@@ -20,7 +20,7 @@
   <!-- Content description (not visible, for screen readers etc.): "Private Browsing" menu button. -->
   <string name="content_description_private_browsing">Приватный просмотр</string>
   <!-- Placeholder text shown in the search bar before a user enters text for the default engine -->
-  <string name="search_hint">Введите запрос или адрес</string>
+  <string name="search_hint">Поиск или имя сайта</string>
   <!-- Shorter placeholder text shown in the search bar when an additional action (voice search) is rendered alongside the hint. -->
   <string name="search_hint_short">Поиск</string>
   <!-- Placeholder text shown in the search bar before a user enters text for a general engine -->
@@ -1659,7 +1659,7 @@
   <!-- Content description for tabs tray multiselect menu -->
   <string name="tab_tray_multiselect_menu_content_description">Меню выбранных вкладок</string>
   <!-- Title text displayed for a homepage tab in the tabs tray. -->
-  <string name="tab_tray_homepage_tab">Домашняя страница</string>
+  <string name="tab_tray_homepage_tab">Стартовая страница</string>
   <!-- Content description (not visible, for screen readers etc.): Removes tab from collection button. Removes the selected tab from collection when pressed -->
   <string name="remove_tab_from_collection">Удалить вкладку из коллекции</string>
   <!-- Text for button to enter multiselect mode in tabs tray -->

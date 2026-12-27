@@ -62,4 +62,7 @@ interface AddonsManagerAdapterDelegate {
      * @param addon The [Addon] whose update is waiting for the user.
      */
     fun onCancelExtensionUpdateClicked(addon: Addon) = Unit
+
+    /** Handler for when the user flips the on/off switch of an installed [addon]. */
+    fun onAddonEnabledChanged(addon: Addon, enabled: Boolean) = Unit
 }

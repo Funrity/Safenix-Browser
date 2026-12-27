@@ -146,6 +146,11 @@ class CustomizationFragment : PreferenceFragmentCompat(), SystemInsetsPaddedFrag
         val category = requirePreference<PreferenceCategory>(R.string.pref_key_customization_category_toolbar_shortcut)
         val settings = requireComponents.settings
         val isExpandedToolbarEnabled = settings.shouldUseExpandedToolbar && isTallWindow() && !isWideWindow()
+        // The Safari-style bottom toolbar has a fixed set of buttons.
+        if (isExpandedToolbarEnabled) {
+            category.isVisible = false
+            return
+        }
         val isAnyShortcutSelectedForSimpleToolbar = settings.toolbarSimpleShortcutKey != ShortcutType.NONE.value
 
         val shortcutPreference =

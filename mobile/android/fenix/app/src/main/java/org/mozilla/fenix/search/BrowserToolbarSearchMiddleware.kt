@@ -391,26 +391,14 @@ class BrowserToolbarSearchMiddleware(
         store.dispatch(HintUpdated(hintRes))
     }
 
-    /** Synchronously update the toolbar with a new search selector. */
+    /** Safari's search field has no engine selector; the engine is chosen in Settings. */
+    @Suppress("UNUSED_PARAMETER", "UnusedParameter")
     private fun updateSearchSelectorMenu(
         store: Store<BrowserToolbarState, BrowserToolbarAction>,
         selectedSearchEngine: SearchEngine?,
         searchEngineShortcuts: List<SearchEngine>,
     ) {
-        val searchSelector =
-            buildSearchSelector(
-                selectedSearchEngine,
-                searchEngineShortcuts,
-                uiContext.resources,
-            )
-        store.dispatch(
-            SearchActionsStartUpdated(
-                when (searchSelector == null) {
-                    true -> emptyList()
-                    else -> listOf(searchSelector)
-                }
-            )
-        )
+        store.dispatch(SearchActionsStartUpdated(emptyList()))
     }
 
     private fun buildAutocompleteProvidersList(selectedSearchEngine: SearchEngine?): List<AutocompleteProvider> {

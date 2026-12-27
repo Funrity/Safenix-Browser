@@ -6,6 +6,9 @@
 
 package org.mozilla.fenix.tabstray.ui.banner
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -68,6 +71,8 @@ import org.mozilla.fenix.tabstray.redux.store.TabsTrayStore
 import org.mozilla.fenix.tabstray.syncedtabs.SyncedTabsListItem
 import org.mozilla.fenix.tabstray.ui.tabstray.TabsTray
 import org.mozilla.fenix.theme.FirefoxTheme
+
+private const val SHOW_PAGE_TABS = false
 
 private const val TAB_COUNT_SHOW_CFR = 6
 private val RowHeight = 48.dp
@@ -153,7 +158,7 @@ fun TabsTrayBanner(
                 onMakeSelectedTabsInactive = onForceSelectedTabsAsInactiveClick,
                 onAddToTabGroup = { onAction(TabGroupAction.AddToTabGroup) },
             )
-        } else {
+        } else if (SHOW_PAGE_TABS) {
             TabPageBanner(
                 selectedPage = state.selectedPage,
                 normalTabCount = state.normalTabsState.tabCount,
@@ -165,6 +170,10 @@ fun TabsTrayBanner(
                 onTabPageIndicatorClicked = onTabPageIndicatorClicked,
                 hasTabDataLoaded = state.hasTabDataLoaded,
             )
+        } else if (!state.searchIconVisible) {
+            // Safari has no header: the page is switched from the bottom bar.
+            // The search field already keeps clear of the status bar when it is shown.
+            Box(modifier = Modifier.fillMaxWidth().windowInsetsPadding(TopAppBarDefaults.windowInsets))
         }
 
         when {
@@ -243,26 +252,25 @@ private fun TabPageBanner(
             shouldShowTabGroupsPage = shouldShowTabGroupsPage,
         )
 
-    Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+    Surface(color = MaterialTheme.colorScheme.surface) {
         PrimaryTabRow(
             selectedTabIndex = selectedTabIndex,
             modifier = Modifier.fillMaxWidth().windowInsetsPadding(insets = TopAppBarDefaults.windowInsets),
             contentColor = MaterialTheme.colorScheme.primary,
             containerColor = Color.Transparent,
             indicator = {
-                TabRowDefaults.PrimaryIndicator(
+                Box(
                     modifier =
                         Modifier.tabIndicatorOffset(
-                            selectedTabIndex = selectedTabIndex,
-                            matchContentSize = true,
-                        ),
-                    width = Dp.Unspecified,
-                    shape =
-                        RoundedCornerShape(
-                            topStartPercent = 50,
-                            topEndPercent = 50,
-                        ),
-                    color = MaterialTheme.colorScheme.onSurface,
+                                selectedTabIndex = selectedTabIndex,
+                                matchContentSize = false,
+                            )
+                            .padding(horizontal = 12.dp, vertical = 7.dp)
+                            .height(34.dp)
+                            .background(
+                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f),
+                                shape = CircleShape,
+                            )
                 )
             },
             divider = {},

@@ -4,6 +4,9 @@
 
 package mozilla.components.compose.browser.toolbar
 
+import mozilla.components.compose.browser.toolbar.ui.LocalActionTint
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -67,12 +70,17 @@ fun NavigationBar(
                     }
                     .fillMaxWidth()
         ) {
-            ActionContainer(
-                actions = actions,
-                onInteraction = onInteraction,
-                modifier = Modifier.padding(horizontal = 12.dp).fillMaxWidth().align(Alignment.Center),
-                horizontalArrangement = Arrangement.SpaceBetween,
-            )
+            CompositionLocalProvider(LocalActionTint provides MaterialTheme.colorScheme.primary) {
+                ActionContainer(
+                    actions = actions,
+                    onInteraction = onInteraction,
+                    modifier =
+                        Modifier.padding(horizontal = AcornTheme.layout.space.static150)
+                            .fillMaxWidth()
+                            .align(Alignment.Center),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                )
+            }
 
             if (showDivider) {
                 HorizontalDivider(

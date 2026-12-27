@@ -4,6 +4,8 @@
 
 package mozilla.components.compose.menu.ui
 
+import androidx.compose.ui.unit.dp
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
@@ -155,6 +157,7 @@ fun ExpandableHeaderItem(
     // Sub-items replacing their header start from its height, so that the menu only grows when expanding.
     MenuItemAnimation(isExpanded = isExpanded, initialHeight = if (hideOnExpand) headerHeight else 0) {
         subMenuItems.forEach {
+            HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
             MenuListItem(
                 title = it.title,
                 contentDescription = it.contentDescription,
@@ -224,7 +227,7 @@ private fun MenuItemAnimation(
                         )
                 ),
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(AcornTheme.layout.space.static25)) {
+        Column {
             content()
         }
     }

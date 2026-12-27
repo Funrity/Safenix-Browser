@@ -41,28 +41,22 @@
         app:isPreferenceVisible="false" />
 
     <androidx.preference.PreferenceCategory
-        android:title="@string/preferences_category_general"
+        android:title="@string/preferences_search"
         android:layout="@layout/preference_category_no_icon_style">
+        <org.mozilla.fenix.settings.DefaultBrowserPreference
+            android:key="@string/pref_key_make_default_browser"
+            app:iconSpaceReserved="false"
+            android:title="@string/preferences_set_as_default_browser" />
+
         <androidx.preference.Preference
             app:iconSpaceReserved="false"
             android:key="@string/pref_key_search_settings"
             android:title="@string/preferences_search" />
+    </androidx.preference.PreferenceCategory>
 
-        <androidx.preference.Preference
-            app:iconSpaceReserved="false"
-            android:key="@string/pref_key_tabs"
-            android:title="@string/preferences_tabs" />
-
-        <androidx.preference.Preference
-            app:iconSpaceReserved="false"
-            android:key="@string/pref_key_home"
-            android:title="@string/preferences_home_2" />
-
-        <androidx.preference.Preference
-            android:key="@string/pref_key_customize"
-            app:iconSpaceReserved="false"
-            android:title="@string/preferences_customize" />
-
+    <androidx.preference.PreferenceCategory
+        android:title="@string/preferences_category_general"
+        android:layout="@layout/preference_category_no_icon_style">
         <androidx.preference.Preference
             android:key="@string/pref_key_passwords"
             app:iconSpaceReserved="false"
@@ -80,43 +74,50 @@
             android:title="@string/preferences_credit_cards_2" />
 
         <androidx.preference.Preference
-            android:key="@string/pref_key_accessibility"
+            android:key="@string/pref_key_addons"
             app:iconSpaceReserved="false"
-            android:title="@string/preferences_accessibility" />
+            android:title="@string/preferences_extensions" />
 
         <androidx.preference.Preference
-            android:key="@string/pref_key_language"
-            app:iconSpaceReserved="false"
-            android:title="@string/preferences_language" />
-
-        <androidx.preference.Preference
-            android:key="@string/pref_key_translation"
+            android:key="@string/pref_key_install_local_addon"
             app:iconSpaceReserved="false"
             app:isPreferenceVisible="false"
-            android:title="@string/preferences_translations" />
+            android:title="@string/preferences_install_local_extension" />
 
         <androidx.preference.Preference
-            android:key="@string/pref_key_page_summaries"
+            android:key="@string/pref_key_override_amo_collection"
             app:iconSpaceReserved="false"
-            app:isPreferenceVisible="false"
-            android:title="@string/preferences_page_summaries" />
+            android:title="@string/preferences_customize_extension_collection" />
 
         <androidx.preference.Preference
-            android:key="@string/pref_key_ai_controls"
+            android:key="@string/pref_key_downloads"
             app:iconSpaceReserved="false"
-            app:isPreferenceVisible="false"
-            android:title="@string/preferences_ai_controls" />
+            android:title="@string/preferences_downloads_2" />
 
         <androidx.preference.Preference
             android:key="@string/pref_key_import_bookmarks"
             app:iconSpaceReserved="false"
             app:isPreferenceVisible="false"
             android:title="@string/preferences_import_bookmarks" />
+    </androidx.preference.PreferenceCategory>
 
-        <org.mozilla.fenix.settings.DefaultBrowserPreference
-            android:key="@string/pref_key_make_default_browser"
+    <androidx.preference.PreferenceCategory
+        android:title="@string/preferences_tabs"
+        android:layout="@layout/preference_category_no_icon_style">
+        <androidx.preference.Preference
             app:iconSpaceReserved="false"
-            android:title="@string/preferences_set_as_default_browser" />
+            android:key="@string/pref_key_tabs"
+            android:title="@string/preferences_tabs" />
+
+        <androidx.preference.Preference
+            app:iconSpaceReserved="false"
+            android:key="@string/pref_key_home"
+            android:title="@string/preferences_home_2" />
+
+        <androidx.preference.Preference
+            android:key="@string/pref_key_customize"
+            app:iconSpaceReserved="false"
+            android:title="@string/preferences_customize" />
     </androidx.preference.PreferenceCategory>
 
     <androidx.preference.PreferenceCategory
@@ -178,30 +179,36 @@
 
     </androidx.preference.PreferenceCategory>
 
-    <PreferenceCategory
-        android:title="@string/preferences_category_advanced"
-        android:key="@string/pref_key_advanced"
+    <androidx.preference.PreferenceCategory
+        android:title="@string/preferences_site_settings"
         android:layout="@layout/preference_category_no_icon_style">
         <androidx.preference.Preference
-            android:key="@string/pref_key_addons"
+            android:key="@string/pref_key_accessibility"
             app:iconSpaceReserved="false"
-            android:title="@string/preferences_extensions" />
+            android:title="@string/preferences_accessibility" />
 
         <androidx.preference.Preference
-            android:key="@string/pref_key_install_local_addon"
+            android:key="@string/pref_key_language"
+            app:iconSpaceReserved="false"
+            android:title="@string/preferences_language" />
+
+        <androidx.preference.Preference
+            android:key="@string/pref_key_translation"
             app:iconSpaceReserved="false"
             app:isPreferenceVisible="false"
-            android:title="@string/preferences_install_local_extension" />
+            android:title="@string/preferences_translations" />
 
         <androidx.preference.Preference
-            android:key="@string/pref_key_override_amo_collection"
+            android:key="@string/pref_key_page_summaries"
             app:iconSpaceReserved="false"
-            android:title="@string/preferences_customize_extension_collection" />
+            app:isPreferenceVisible="false"
+            android:title="@string/preferences_page_summaries" />
 
         <androidx.preference.Preference
-            android:key="@string/pref_key_link_sharing"
+            android:key="@string/pref_key_ai_controls"
             app:iconSpaceReserved="false"
-            android:title="@string/preferences_link_sharing" />
+            app:isPreferenceVisible="false"
+            android:title="@string/preferences_ai_controls" />
 
         <androidx.preference.Preference
             android:key="@string/pref_key_open_links_in_apps"
@@ -209,9 +216,15 @@
             app:iconSpaceReserved="false" />
 
         <androidx.preference.Preference
-            android:key="@string/pref_key_downloads"
+            android:key="@string/pref_key_link_sharing"
             app:iconSpaceReserved="false"
-            android:title="@string/preferences_downloads_2" />
+            android:title="@string/preferences_link_sharing" />
+    </androidx.preference.PreferenceCategory>
+
+    <PreferenceCategory
+        android:title="@string/preferences_category_advanced"
+        android:key="@string/pref_key_advanced"
+        android:layout="@layout/preference_category_no_icon_style">
 
         <androidx.preference.Preference
             android:key="@string/pref_key_firefox_labs"

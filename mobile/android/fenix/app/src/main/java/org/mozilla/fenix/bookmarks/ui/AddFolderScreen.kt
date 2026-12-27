@@ -4,6 +4,7 @@
 
 package org.mozilla.fenix.bookmarks.ui
 
+import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -111,11 +112,11 @@ internal fun AddFolderScreen(
 @OptIn(ExperimentalMaterial3Api::class) // TopAppBar
 @Composable
 private fun AddFolderTopBar(onBackClick: () -> Unit) {
-    TopAppBar(
+    CenterAlignedTopAppBar(
         title = {
             Text(
                 text = stringResource(R.string.bookmark_add_folder),
-                style = FirefoxTheme.typography.headline5,
+                style = MaterialTheme.typography.titleMedium,
             )
         },
         navigationIcon = {

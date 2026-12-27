@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="safenix_favorites">Избранное</string>
+    <string name="safenix_frequent">Часто посещаемые</string>
+    <string name="safenix_add">Добавить</string>
+    <string name="safenix_edit">Изменить</string>
+    <string name="safenix_remove">Удалить</string>
+    <string name="safenix_open_private">Открыть в приватной</string>
+    <string name="safenix_customize">Настроить страницу</string>
+    <string name="safenix_tab_count">Вкладок: %1$d</string>
+    <string name="safenix_done">Готово</string>
+    <string name="safenix_edit_page">Изменить</string>
+    <string name="safenix_background">Фон и разделы</string>
+    <string name="safenix_page_private">Частные</string>
+    <string name="safenix_page_groups">Группы</string>
+    <string name="safenix_page_synced">С устройств</string>
+    <string name="safenix_tabs">Вкладки</string>
+    <string name="safenix_search_tabs">Поиск вкладок</string>
+    <string name="safenix_search_bookmarks">Поиск в закладках</string>
+    <string name="safenix_search_history">Поиск в истории</string>
+    <string name="safenix_new_folder">Новая папка</string>
+    <string name="safenix_sort">Сортировка</string>
+    <string name="safenix_clear">Очистить</string>
+    <string name="safenix_no_bookmarks">Нет закладок</string>
+</resources>

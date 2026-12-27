@@ -20,7 +20,7 @@
   <!-- Content description (not visible, for screen readers etc.): "Private Browsing" menu button. -->
   <string name="content_description_private_browsing">Private browsing</string>
   <!-- Placeholder text shown in the search bar before a user enters text for the default engine -->
-  <string name="search_hint">Search or enter address</string>
+  <string name="search_hint">Search or enter website name</string>
   <!-- Shorter placeholder text shown in the search bar when an additional action (voice search) is rendered alongside the hint. -->
   <string name="search_hint_short">Search</string>
   <!-- Placeholder text shown in the search bar before a user enters text for a general engine -->
@@ -1657,7 +1657,7 @@
   <!-- Content description for tabs tray multiselect menu -->
   <string name="tab_tray_multiselect_menu_content_description">Selected tabs menu</string>
   <!-- Title text displayed for a homepage tab in the tabs tray. -->
-  <string name="tab_tray_homepage_tab">Homepage</string>
+  <string name="tab_tray_homepage_tab">Start Page</string>
   <!-- Content description (not visible, for screen readers etc.): Removes tab from collection button. Removes the selected tab from collection when pressed -->
   <string name="remove_tab_from_collection">Remove tab from collection</string>
   <!-- Text for button to enter multiselect mode in tabs tray -->

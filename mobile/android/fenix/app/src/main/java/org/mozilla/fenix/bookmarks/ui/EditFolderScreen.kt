@@ -4,6 +4,7 @@
 
 package org.mozilla.fenix.bookmarks.ui
 
+import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -128,11 +129,11 @@ private fun EditFolderTopBar(
     onBackClick: () -> Unit,
     onDeleteClick: () -> Unit,
 ) {
-    TopAppBar(
+    CenterAlignedTopAppBar(
         title = {
             Text(
                 text = stringResource(R.string.edit_bookmark_folder_fragment_title),
-                style = FirefoxTheme.typography.headline5,
+                style = MaterialTheme.typography.titleMedium,
             )
         },
         navigationIcon = {

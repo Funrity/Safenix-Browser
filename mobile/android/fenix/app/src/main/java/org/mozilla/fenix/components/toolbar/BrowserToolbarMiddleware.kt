@@ -4,6 +4,7 @@
 
 package org.mozilla.fenix.components.toolbar
 
+import mozilla.appservices.places.BookmarkRoot
 import android.content.Context
 import android.os.Build
 import android.text.TextUtils
@@ -617,6 +618,10 @@ class BrowserToolbarMiddleware(
                 next(action)
             }
 
+            is SafenixOpenBookmarks -> {
+                navController.navigate(NavGraphDirections.actionGlobalBookmarkFragment(BookmarkRoot.Mobile.id))
+            }
+
             is AddBookmarkClicked -> {
                 browserStore.state.selectedTab?.let { selectedTab ->
                     scope.launch(ioDispatcher) {
@@ -785,6 +790,7 @@ class BrowserToolbarMiddleware(
 
     private fun buildStartPageActions(): List<Action> {
         return listOf(
+                ToolbarActionConfig(ToolbarAction.Menu),
                 ToolbarActionConfig(ToolbarAction.SiteInfo) {
                     !browserScreenStore.state.readerModeStatus.isActive
                 }
@@ -849,6 +855,7 @@ class BrowserToolbarMiddleware(
                 ToolbarActionConfig(ToolbarAction.Share) {
                     isWideScreen && !tabStripEnabled && !shareShortcutEnabled
                 },
+                ToolbarActionConfig(ToolbarAction.RefreshOrStop) { !isWideScreen },
             )
             .filter { config ->
                 config.isVisible()
@@ -872,9 +879,6 @@ class BrowserToolbarMiddleware(
                     }
                 },
                 ToolbarActionConfig(ToolbarAction.TabCounter) {
-                    !shouldUseExpandedToolbar || !isTallWindow || isWideWindow
-                },
-                ToolbarActionConfig(ToolbarAction.Menu) {
                     !shouldUseExpandedToolbar || !isTallWindow || isWideWindow
                 },
             )
@@ -908,25 +912,34 @@ class BrowserToolbarMiddleware(
         val isWideWindow = isWideScreen()
         val isTallWindow = isTallScreen()
         val shouldUseExpandedToolbar = settings.shouldUseExpandedToolbar
-        val primarySlotAction =
-            ShortcutType.fromValue(settings.toolbarExpandedShortcutKey)?.toToolbarAction(false) ?: getBookmarkAction()
-
+        // Safari's toolbar: back, forward, share, bookmarks, tabs.
         return listOf(
-                ToolbarActionConfig(primarySlotAction) { shouldUseExpandedToolbar && isTallWindow && !isWideWindow },
-                ToolbarActionConfig(ToolbarAction.Share) { shouldUseExpandedToolbar && isTallWindow && !isWideWindow },
-                ToolbarActionConfig(ToolbarAction.NewTab) { shouldUseExpandedToolbar && isTallWindow && !isWideWindow },
-                ToolbarActionConfig(ToolbarAction.TabCounter) {
-                    shouldUseExpandedToolbar && isTallWindow && !isWideWindow
-                },
-                ToolbarActionConfig(ToolbarAction.Menu) { shouldUseExpandedToolbar && isTallWindow && !isWideWindow },
+                ToolbarAction.Back,
+                ToolbarAction.Forward,
+                ToolbarAction.Share,
+                ToolbarAction.OpenBookmarks,
+                ToolbarAction.TabCounter,
             )
+            .map { ToolbarActionConfig(it) { shouldUseExpandedToolbar && isTallWindow && !isWideWindow } }
             .filter { config ->
                 config.isVisible()
             }
             .map { config ->
-                buildAction(config.action, Source.NavigationBar)
+                if (config.action == ToolbarAction.TabCounter) {
+                    buildTabsButton(Source.NavigationBar)
+                } else {
+                    buildAction(config.action, Source.NavigationBar)
+                }
             }
     }
+
+    private fun buildTabsButton(source: Source) =
+        ActionButtonRes(
+            drawableResId = R.drawable.safenix_ic_tabs_24,
+            contentDescription = R.string.safenix_tabs,
+            onClick = TabCounterClicked(source),
+            onLongClick = buildTabCounterMenu(source, settings.toolbarPosition),
+        )
 
     private suspend fun updateNavigationActions(store: Store<BrowserToolbarState, BrowserToolbarAction>) {
         store.dispatch(NavigationActionsUpdated(buildNavigationActions()))
@@ -1198,9 +1211,7 @@ class BrowserToolbarMiddleware(
                     if (ShortcutType.fromValue(settings.activeSimpleToolbarShortcutKey) == ShortcutType.BACK) {
                         updateEndBrowserActions(store)
                     }
-                    if (ShortcutType.fromValue(settings.toolbarExpandedShortcutKey) == ShortcutType.BACK) {
-                        updateNavigationActions(store)
-                    }
+                    updateNavigationActions(store)
                 }
         }
     }
@@ -1208,7 +1219,10 @@ class BrowserToolbarMiddleware(
     private fun observePageRefreshUpdates(store: Store<BrowserToolbarState, BrowserToolbarAction>) {
         browserStore.observeWhileActive {
             distinctUntilChangedBy { it.selectedTab?.content?.loading == true }
-                .collect { updateStartBrowserActions(store) }
+                .collect {
+                    updateStartBrowserActions(store)
+                    updateEndPageActions(store)
+                }
         }
     }
 
@@ -1264,6 +1278,7 @@ class BrowserToolbarMiddleware(
         Share,
         Homepage,
         Summarize,
+        OpenBookmarks,
     }
 
     private data class ToolbarActionConfig(
@@ -1348,13 +1363,8 @@ class BrowserToolbarMiddleware(
 
             ToolbarAction.Menu ->
                 ActionButtonRes(
-                    drawableResId = iconsR.drawable.mozac_ic_more_vertical_round_24,
+                    drawableResId = R.drawable.safenix_ic_page_menu_24,
                     contentDescription = R.string.content_description_menu,
-                    highlighted =
-                        BrowserMenuConfiguration.hasNotificationToShow(
-                            appStore.state.supportedMenuNotifications,
-                            menuCustomizationRepository?.customizedMenuInfo?.value,
-                        ),
                     onClick = MenuClicked(source),
                 )
 
@@ -1507,6 +1517,13 @@ class BrowserToolbarMiddleware(
                     )
                 }
             }
+
+            ToolbarAction.OpenBookmarks ->
+                ActionButtonRes(
+                    drawableResId = R.drawable.safenix_ic_book_24,
+                    contentDescription = R.string.library_bookmarks,
+                    onClick = SafenixOpenBookmarks,
+                )
 
             ToolbarAction.Bookmark -> {
                 ActionButtonRes(

@@ -4,6 +4,11 @@
 
 package org.mozilla.fenix.downloads.listscreen
 
+import org.mozilla.fenix.library.SafenixLibraryBottomBar
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.background
 import android.content.Context
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
@@ -178,7 +183,13 @@ fun DownloadsScreen(
                     }
                 },
                 navigationIcon = {
-                    if (!uiState.isSearchFieldVisible) {
+                    if (!uiState.isSearchFieldVisible && uiState.mode !is Mode.Editing) {
+                        androidx.compose.material3.TextButton(
+                            onClick = { downloadsStore.dispatch(DownloadUIAction.NavigationIconClicked) },
+                        ) {
+                            Text(stringResource(R.string.safenix_done))
+                        }
+                    } else if (!uiState.isSearchFieldVisible) {
                         IconButton(
                             onClick = {
                                 downloadsStore.dispatch(DownloadUIAction.NavigationIconClicked)
@@ -221,6 +232,23 @@ fun DownloadsScreen(
                     }
                 },
             )
+        },
+        bottomBar = {
+            if (uiState.mode !is Mode.Editing && !uiState.isSearchFieldVisible) {
+                val completed = uiState.itemsMatchingFilters.filter { it.status == FileItem.Status.Completed }
+                if (completed.isNotEmpty()) {
+                    SafenixLibraryBottomBar {
+                        Box {}
+                        androidx.compose.material3.TextButton(
+                            onClick = {
+                                downloadsStore.dispatch(DownloadUIAction.ShowDeleteDialog(completed.toSet()))
+                            },
+                        ) {
+                            Text(stringResource(R.string.safenix_clear))
+                        }
+                    }
+                }
+            }
         },
         floatingActionButton = {
             if (uiState.isSearchIconVisible) {
@@ -503,6 +531,14 @@ private fun DownloadsContent(
                         modifier =
                             Modifier.animateItem()
                                 .width(FirefoxTheme.layout.size.containerMaxWidth)
+                                .padding(horizontal = 16.dp)
+                                .clip(
+                                    groupShape(
+                                        first = index == 0 || items[index - 1] is HeaderItem,
+                                        last = index == items.lastIndex || items[index + 1] is HeaderItem,
+                                    )
+                                )
+                                .background(MaterialTheme.colorScheme.surfaceBright)
                                 .testTag("${DownloadsListTestTag.DOWNLOADS_LIST_ITEM}.${listItem.fileName}"),
                     )
 
@@ -514,6 +550,14 @@ private fun DownloadsContent(
         }
     }
 }
+
+private fun groupShape(first: Boolean, last: Boolean) =
+    RoundedCornerShape(
+        topStart = if (first) 12.dp else 0.dp,
+        topEnd = if (first) 12.dp else 0.dp,
+        bottomStart = if (last) 12.dp else 0.dp,
+        bottomEnd = if (last) 12.dp else 0.dp,
+    )
 
 @Composable
 private fun HeaderListItem(
