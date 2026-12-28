@@ -47,13 +47,13 @@ class ExternalAppBrowserFragment : BaseBrowserFragment(), SystemInsetsPaddedFrag
         get() = args.isSandboxCustomTab
 
     // Links opened from other apps get Safari's in-app browser bars. Web apps keep their own look.
+    // The type decides: the webAppManifestUrl argument holds the address of every custom tab.
     override val hasOwnBars: Boolean
         get() {
             val tabId = customTabSessionId ?: return false
             val config = requireComponents.core.store.state.findCustomTab(tabId)?.config ?: return false
             return config.externalAppType != ExternalAppType.PROGRESSIVE_WEB_APP &&
-                config.externalAppType != ExternalAppType.TRUSTED_WEB_ACTIVITY &&
-                args.webAppManifestUrl.isNullOrEmpty()
+                config.externalAppType != ExternalAppType.TRUSTED_WEB_ACTIVITY
         }
 
     private val customTabColorsBinding = ViewBoundFeatureWrapper<CustomTabColorsBinding>()
