@@ -4372,5 +4372,4 @@
     <string name="reader_mode_panel_media_player_content_description">Media Player</string>
     <!-- Content description for the reader view button Reader view facilitates readability and has a Listen to Page feature. Button icon is a document with headphones, and is displayed next to the page URL when the feature is available. -->
     <string name="browser_menu_read_or_listen">Reader view, read or listen to page</string>
-    <string name="safenix_done">Done</string>
 </resources>
