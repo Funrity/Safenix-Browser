@@ -32,6 +32,8 @@ internal fun BaseBrowserFragment.getBottomToolbarHeight(
     includeNavBarIfEnabled: Boolean = true,
     includeTabGroupsStrip: Boolean = true,
 ): Int {
+    if (hasOwnBars) return 0
+
     val settings = requireComponents.settings
 
     val isMicrosurveyVisible = isMicrosurveyPromptVisible()
@@ -84,6 +86,8 @@ internal fun BaseBrowserFragment.getBottomToolbarHeight(
  *   calculation.
  */
 internal fun BaseBrowserFragment.getTopToolbarHeight(includeTabStripIfAvailable: Boolean = true): Int {
+    if (hasOwnBars) return 0
+
     val settings = requireComponents.settings
     val isToolbarAtTop = settings.toolbarPosition == ToolbarPosition.TOP
     val shouldShowTabStrip = includeTabStripIfAvailable && settings.shouldShowTabStripAtTop

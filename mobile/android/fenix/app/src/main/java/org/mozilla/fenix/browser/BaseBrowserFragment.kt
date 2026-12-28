@@ -380,6 +380,9 @@ abstract class BaseBrowserFragment :
 
     protected open val isSandboxCustomTab: Boolean = false
 
+    /** Whether this screen draws its own bars instead of the browser toolbar. */
+    internal open val hasOwnBars: Boolean = false
+
     // Registers a photo picker activity launcher in single-select mode.
     private val singleMediaPicker =
         AndroidPhotoPicker.singleMediaPicker(

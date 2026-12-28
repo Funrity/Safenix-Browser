@@ -5,6 +5,7 @@
 package org.mozilla.fenix.customtabs
 
 import android.app.assist.AssistContent
+import android.content.Intent
 import android.os.Bundle
 import android.view.MotionEvent
 import androidx.annotation.VisibleForTesting
@@ -29,6 +30,12 @@ const val EXTRA_IS_SANDBOX_CUSTOM_TAB = "org.mozilla.fenix.customtabs.EXTRA_IS_S
 @Suppress("TooManyFunctions")
 open class ExternalAppBrowserActivity : HomeActivity() {
     private var isFinishedAnimating = false
+    private var isRestored = false
+
+    override fun onRestoreInstanceState(savedInstanceState: Bundle) {
+        super.onRestoreInstanceState(savedInstanceState)
+        isRestored = true
+    }
 
     override fun onResume() {
         super.onResume()
@@ -40,6 +47,14 @@ open class ExternalAppBrowserActivity : HomeActivity() {
             // Without this the parent HomeActivity class may decide to show the browser UI and we
             // end up with multiple browsers (causing "display already acquired" crashes).
             finishAndRemoveTask()
+
+            // Picked from the recent apps after its tab was lost: open the browser instead of just
+            // closing, which looked like a crash.
+            if (isRestored || intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) {
+                packageManager.getLaunchIntentForPackage(packageName)?.let {
+                    startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                }
+            }
         }
     }
 

@@ -46,6 +46,16 @@ class ExternalAppBrowserFragment : BaseBrowserFragment(), SystemInsetsPaddedFrag
     override val isSandboxCustomTab: Boolean
         get() = args.isSandboxCustomTab
 
+    // Links opened from other apps get Safari's in-app browser bars. Web apps keep their own look.
+    override val hasOwnBars: Boolean
+        get() {
+            val tabId = customTabSessionId ?: return false
+            val config = requireComponents.core.store.state.findCustomTab(tabId)?.config ?: return false
+            return config.externalAppType != ExternalAppType.PROGRESSIVE_WEB_APP &&
+                config.externalAppType != ExternalAppType.TRUSTED_WEB_ACTIVITY &&
+                args.webAppManifestUrl.isNullOrEmpty()
+        }
+
     private val customTabColorsBinding = ViewBoundFeatureWrapper<CustomTabColorsBinding>()
     private val windowFeature = ViewBoundFeatureWrapper<CustomTabWindowFeature>()
 
@@ -54,6 +64,11 @@ class ExternalAppBrowserFragment : BaseBrowserFragment(), SystemInsetsPaddedFrag
         super.initializeUI(view, tab)
 
         val customTabSessionId = customTabSessionId ?: return
+        if (hasOwnBars) {
+            browserToolbar.gone()
+            binding.browserLayout.removeView(browserToolbar.layout)
+            SafenixCustomTabBars(this, customTabSessionId, isSandboxCustomTab).install(binding.browserWindow)
+        }
         val activity = requireActivity()
         val components = activity.components
 
@@ -65,7 +80,7 @@ class ExternalAppBrowserFragment : BaseBrowserFragment(), SystemInsetsPaddedFrag
                 }
 
         val browserStore = requireComponents.core.store
-        if (browserStore.state.findCustomTab(customTabSessionId)?.content?.private == false) {
+        if (!hasOwnBars && browserStore.state.findCustomTab(customTabSessionId)?.content?.private == false) {
             val settings = requireComponents.settings
             browserScreenStore.updateCustomTabsColors(
                 context = requireContext(),
@@ -191,6 +206,9 @@ class ExternalAppBrowserFragment : BaseBrowserFragment(), SystemInsetsPaddedFrag
             }
         }
     }
+
+    internal fun showSiteInfo(tab: SessionState, sitePermissions: SitePermissions?) =
+        navToQuickSettingsSheet(tab, sitePermissions)
 
     override fun onBackPressed(): Boolean {
         return super.onBackPressed()

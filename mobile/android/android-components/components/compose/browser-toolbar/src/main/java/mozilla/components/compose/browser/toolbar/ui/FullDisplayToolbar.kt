@@ -12,6 +12,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
@@ -161,12 +162,15 @@ internal fun FullDisplayToolbar(
                     ) {
                         val addressActions = pageActionsStart.drop(1)
                         if (addressActions.isNotEmpty()) {
-                            ActionContainer(
-                                actions = addressActions,
-                                onInteraction = onInteraction,
-                                // The lock button's empty side padding would push the address off centre.
-                                modifier = Modifier.width(24.dp),
-                            )
+                            // The lock takes only the room of its glyph, so lock and address are
+                            // centred together. The button itself keeps its full size.
+                            Box(modifier = Modifier.width(24.dp), contentAlignment = Alignment.Center) {
+                                ActionContainer(
+                                    actions = addressActions,
+                                    onInteraction = onInteraction,
+                                    modifier = Modifier.requiredWidth(48.dp),
+                                )
+                            }
                         }
 
                         Origin(
