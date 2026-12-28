@@ -32,11 +32,6 @@ open class ExternalAppBrowserActivity : HomeActivity() {
     private var isFinishedAnimating = false
     private var isRestored = false
 
-    override fun onRestoreInstanceState(savedInstanceState: Bundle) {
-        super.onRestoreInstanceState(savedInstanceState)
-        isRestored = true
-    }
-
     override fun onResume() {
         super.onResume()
 
@@ -107,6 +102,7 @@ open class ExternalAppBrowserActivity : HomeActivity() {
     override fun onRestoreInstanceState(savedInstanceState: Bundle) {
         super.onRestoreInstanceState(savedInstanceState)
         isFinishedAnimating = true
+        isRestored = true
     }
 
     override fun dispatchTouchEvent(ev: MotionEvent?): Boolean {
