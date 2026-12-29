@@ -265,7 +265,7 @@ private fun TabIcon(tab: TabsTrayItem.Tab) {
         )
     } else if (tab.url == ABOUT_HOME_URL) {
         Image(
-            painter = painterResource(id = R.drawable.ic_firefox),
+            painter = painterResource(id = R.drawable.ic_splash_logo),
             contentDescription = null,
             modifier = Modifier.size(TabHeaderFaviconSize),
         )

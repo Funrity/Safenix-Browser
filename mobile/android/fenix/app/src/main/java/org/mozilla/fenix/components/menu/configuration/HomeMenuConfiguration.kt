@@ -11,7 +11,6 @@ import org.mozilla.fenix.components.menu.configuration.FenixMenuItem.DefaultBrow
 import org.mozilla.fenix.components.menu.configuration.FenixMenuItem.Downloads
 import org.mozilla.fenix.components.menu.configuration.FenixMenuItem.Extensions
 import org.mozilla.fenix.components.menu.configuration.FenixMenuItem.History
-import org.mozilla.fenix.components.menu.configuration.FenixMenuItem.IPProtection
 import org.mozilla.fenix.components.menu.configuration.FenixMenuItem.MozillaAccount
 import org.mozilla.fenix.components.menu.configuration.FenixMenuItem.Passwords
 import org.mozilla.fenix.components.menu.configuration.FenixMenuItem.Quit
@@ -45,11 +44,6 @@ object HomeMenuConfiguration {
                 id = ACCOUNTS_AND_SETTINGS_GROUP_ID,
                 presentationMode = Row,
                 items = listOf(MozillaAccount, CustomizeHomepage, Settings),
-            ),
-            MenuSectionConfiguration(
-                id = VPN_GROUP_ID,
-                presentationMode = Row,
-                items = listOf(IPProtection),
             ),
             MenuSectionConfiguration(
                 id = QUIT_GROUP_ID,

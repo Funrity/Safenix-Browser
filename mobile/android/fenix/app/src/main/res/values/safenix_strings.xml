@@ -22,4 +22,15 @@
     <string name="safenix_sort">Sort</string>
     <string name="safenix_clear">Clear</string>
     <string name="safenix_no_bookmarks">No Bookmarks</string>
+    <string name="safenix_more_pages">More tab pages</string>
+    <string name="safenix_recently_closed">Recently Closed Tabs</string>
+    <string name="safenix_reading_list">Reading List</string>
+    <string name="safenix_add_to_reading_list">Add to Reading List</string>
+    <string name="safenix_reading_added">Added to Reading List</string>
+    <string name="safenix_reading_failed">Could not add the page</string>
+    <string name="safenix_frequent_empty">Sites you visit often will appear here</string>
+    <string name="safenix_closed_empty">Tabs you close will appear here</string>
+    <string name="safenix_reading_empty">Choose “Add to Reading List” in the menu to save a page</string>
+    <string name="safenix_move_up">Move up</string>
+    <string name="safenix_move_down">Move down</string>
 </resources>

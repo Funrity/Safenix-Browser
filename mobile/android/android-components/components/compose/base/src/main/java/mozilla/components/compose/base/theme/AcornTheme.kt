@@ -41,6 +41,7 @@ fun AcornTheme(
         MaterialTheme(
             colorScheme = colorScheme,
             shapes = AcornShapes,
+            typography = SafenixMaterialTypography,
         ) {
             val textSelectionColors =
                 TextSelectionColors(

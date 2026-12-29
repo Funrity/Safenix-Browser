@@ -59,6 +59,17 @@ jobs:
         working-directory: firefox
         run: ./mach --no-interactive bootstrap --application-choice="GeckoView/Firefox for Android Artifact Mode"
 
+      # SF Pro may only be used on Apple's systems, so Safenix uses Inter (SIL Open Font License).
+      - name: Fetch the Inter font
+        working-directory: firefox
+        run: |
+          curl -sSfL --retry 3 -o /tmp/inter.zip https://github.com/rsms/inter/releases/download/v4.1/Inter-4.1.zip
+          FONT_DIR=mobile/android/android-components/components/compose/base/src/main/res/font
+          mkdir -p "$FONT_DIR" mobile/android/fenix/app/src/main/assets
+          unzip -p /tmp/inter.zip InterVariable.ttf > "$FONT_DIR/safenix_inter.ttf"
+          unzip -p /tmp/inter.zip LICENSE.txt > mobile/android/fenix/app/src/main/assets/inter_license.txt
+          test "$(stat -c %s "$FONT_DIR/safenix_inter.ttf")" -gt 500000
+
       - name: Build
         working-directory: firefox
         run: |

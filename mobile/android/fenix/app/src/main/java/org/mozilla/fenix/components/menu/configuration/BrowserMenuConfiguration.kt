@@ -19,7 +19,6 @@ import org.mozilla.fenix.components.menu.configuration.FenixMenuItem.Extensions
 import org.mozilla.fenix.components.menu.configuration.FenixMenuItem.FindInPage
 import org.mozilla.fenix.components.menu.configuration.FenixMenuItem.Forward
 import org.mozilla.fenix.components.menu.configuration.FenixMenuItem.History
-import org.mozilla.fenix.components.menu.configuration.FenixMenuItem.IPProtection
 import org.mozilla.fenix.components.menu.configuration.FenixMenuItem.More
 import org.mozilla.fenix.components.menu.configuration.FenixMenuItem.MoveToNormalTabs
 import org.mozilla.fenix.components.menu.configuration.FenixMenuItem.MozillaAccount
@@ -29,10 +28,9 @@ import org.mozilla.fenix.components.menu.configuration.FenixMenuItem.OpenInApp
 import org.mozilla.fenix.components.menu.configuration.FenixMenuItem.Passwords
 import org.mozilla.fenix.components.menu.configuration.FenixMenuItem.Print
 import org.mozilla.fenix.components.menu.configuration.FenixMenuItem.Quit
+import org.mozilla.fenix.components.menu.configuration.FenixMenuItem.ReadingList
 import org.mozilla.fenix.components.menu.configuration.FenixMenuItem.Refresh
-import org.mozilla.fenix.components.menu.configuration.FenixMenuItem.ReportBrokenSite
 import org.mozilla.fenix.components.menu.configuration.FenixMenuItem.SaveAsPdf
-import org.mozilla.fenix.components.menu.configuration.FenixMenuItem.SaveToCollection
 import org.mozilla.fenix.components.menu.configuration.FenixMenuItem.Settings
 import org.mozilla.fenix.components.menu.configuration.FenixMenuItem.Share
 import org.mozilla.fenix.components.menu.configuration.FenixMenuItem.Shortcut
@@ -168,19 +166,17 @@ object BrowserMenuConfiguration {
                     items =
                         listOf(
                             Bookmark,
+                            ReadingList,
                             FindInPage,
                             DesktopSite,
                             Extensions,
                             More(
                                 listOf(
                                     Translate,
-                                    SummarizePage,
                                     MoveToNormalTabs,
-                                    ReportBrokenSite,
                                     Shortcut,
                                     AddToHomeScreen,
                                     TabGroup,
-                                    SaveToCollection,
                                     OpenInApp,
                                     SaveAsPdf,
                                     Print,
@@ -194,11 +190,6 @@ object BrowserMenuConfiguration {
                     presentationMode = Row,
                     items = listOf(MozillaAccount, Settings),
                     name = R.string.browser_menu_section_accounts_and_settings,
-                ),
-                MenuSectionConfiguration(
-                    id = VPN_GROUP_ID,
-                    presentationMode = Row,
-                    items = listOf(IPProtection),
                 ),
                 MenuSectionConfiguration(
                     id = QUIT_GROUP_ID,

@@ -38,6 +38,7 @@ import org.mozilla.fenix.browser.readermode.ReaderViewMenuItemProvider
 import org.mozilla.fenix.collections.SaveToCollectionMenuItemProvider
 import org.mozilla.fenix.components.AppStore
 import org.mozilla.fenix.components.FindInPageMenuItemProvider
+import org.mozilla.fenix.components.ReadingListMenuItemProvider
 import org.mozilla.fenix.components.PermissionStorage
 import org.mozilla.fenix.components.TabCollectionStorage
 import org.mozilla.fenix.components.UseCases
@@ -155,6 +156,15 @@ class MenuItemProvidersFactory(
                     addBookmark = useCases.bookmarksUseCases.addBookmark,
                     appStore = appStore,
                     scope = menuViewScope,
+                    applicationScope = applicationScope,
+                )
+
+            FenixMenuItem.ReadingList ->
+                ReadingListMenuItemProvider(
+                    context = context.applicationContext,
+                    browserStore = browserStore,
+                    target = target,
+                    storage = bookmarksStorage,
                     applicationScope = applicationScope,
                 )
 

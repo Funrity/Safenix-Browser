@@ -42,6 +42,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.background
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -158,7 +165,10 @@ internal fun TabManagerFloatingToolbar(
     }
 }
 
-/** The "N tabs" button in the middle of the bar, which switches between the tab pages. */
+/**
+ * The switcher in the middle of the bar: "Private" and "N Tabs" side by side, one tap apart. Tab groups and
+ * tabs from other devices are behind the arrow.
+ */
 @Composable
 private fun PageSwitcher(
     state: TabsTrayState,
@@ -169,45 +179,67 @@ private fun PageSwitcher(
     val groupsTitle = stringResource(R.string.safenix_page_groups)
     val syncedTitle = stringResource(R.string.safenix_page_synced)
     val normalTitle = stringResource(R.string.safenix_tab_count, state.normalTabsState.tabCount)
-    val pages =
+    val morePages =
         listOfNotNull(
-            Page.PrivateTabs to privateTitle,
-            Page.NormalTabs to normalTitle,
             (Page.TabGroups to groupsTitle).takeIf { state.config.tabGroupsEnabled },
             Page.SyncedTabs to syncedTitle,
         )
-    val title = pages.firstOrNull { it.first == state.selectedPage }?.second ?: normalTitle
+    val otherTitle = morePages.firstOrNull { it.first == state.selectedPage }?.second
 
-    Box {
-        Row(
-            modifier = Modifier.clickable { expanded = true }.padding(horizontal = 8.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = title,
-                style = FirefoxTheme.typography.subtitle1,
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
-            )
+    Row(
+        modifier =
+            Modifier.clip(RoundedCornerShape(10.dp))
+                .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                .padding(2.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Segment(privateTitle, state.selectedPage == Page.PrivateTabs) { onPageSelected(Page.PrivateTabs) }
+        if (otherTitle == null) {
+            Segment(normalTitle, state.selectedPage == Page.NormalTabs) { onPageSelected(Page.NormalTabs) }
+        } else {
+            Segment(otherTitle, true) { expanded = true }
+        }
+        Box {
             Icon(
                 painter = painterResource(iconsR.drawable.mozac_ic_chevron_down_20),
-                contentDescription = null,
-                modifier = Modifier.padding(start = 4.dp).size(16.dp),
+                contentDescription = stringResource(R.string.safenix_more_pages),
+                modifier = Modifier.clickable { expanded = true }.padding(horizontal = 6.dp, vertical = 8.dp).size(16.dp),
                 tint = MaterialTheme.colorScheme.onSurface,
             )
-        }
-        androidx.compose.material3.DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            pages.forEach { (page, name) ->
-                DropdownMenuItem(
-                    text = { Text(name) },
-                    onClick = {
-                        expanded = false
-                        onPageSelected(page)
-                    },
-                )
+            androidx.compose.material3.DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+                (listOf(Page.NormalTabs to normalTitle) + morePages).forEach { (page, name) ->
+                    DropdownMenuItem(
+                        text = { Text(name) },
+                        onClick = {
+                            expanded = false
+                            onPageSelected(page)
+                        },
+                    )
+                }
             }
         }
     }
+}
+
+@Composable
+private fun Segment(
+    title: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+) {
+    Text(
+        text = title,
+        style = FirefoxTheme.typography.headline8.copy(fontFeatureSettings = "tnum"),
+        color = MaterialTheme.colorScheme.onSurface,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        modifier =
+            Modifier.widthIn(max = 112.dp)
+                .clip(RoundedCornerShape(8.dp))
+                .background(if (selected) MaterialTheme.colorScheme.surfaceBright else Color.Transparent)
+                .selectable(selected = selected, role = Role.Tab, onClick = onClick)
+                .padding(horizontal = 10.dp, vertical = 6.dp),
+    )
 }
 
 @Suppress("LongParameterList")

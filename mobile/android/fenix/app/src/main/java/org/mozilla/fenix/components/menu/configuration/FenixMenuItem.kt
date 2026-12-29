@@ -28,6 +28,9 @@ sealed interface FenixMenuItem {
     /** A menu item expanding to the user's extensions, or to a list of recommended ones. */
     data object Extensions : FenixMenuItem
 
+    /** A menu item saving the current page to the reading list. */
+    data object ReadingList : FenixMenuItem
+
     /** A menu item allowing to start the find in page feature. */
     data object FindInPage : FenixMenuItem
 

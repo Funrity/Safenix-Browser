@@ -76,6 +76,7 @@ class AcornTypography(
  */
 private val DefaultTextStyle =
     TextStyle.Default.copy(
+        fontFamily = SafenixFontFamily,
         lineHeightStyle =
             LineHeightStyle(
                 alignment = LineHeightStyle.Alignment.Center,
@@ -89,70 +90,70 @@ val defaultTypography =
             DefaultTextStyle.copy(
                 fontSize = 24.sp,
                 fontWeight = FontWeight.W400,
-                letterSpacing = 0.18.sp,
+                letterSpacing = 0.sp,
                 lineHeight = 32.sp,
             ),
         headline6 =
             DefaultTextStyle.copy(
                 fontSize = 20.sp,
                 fontWeight = FontWeight.W500,
-                letterSpacing = 0.15.sp,
+                letterSpacing = 0.sp,
                 lineHeight = 24.sp,
             ),
         headline7 =
             DefaultTextStyle.copy(
                 fontSize = 16.sp,
                 fontWeight = FontWeight.W500,
-                letterSpacing = 0.15.sp,
+                letterSpacing = 0.sp,
                 lineHeight = 24.sp,
             ),
         headline8 =
             DefaultTextStyle.copy(
                 fontSize = 14.sp,
                 fontWeight = FontWeight.W500,
-                letterSpacing = 0.4.sp,
+                letterSpacing = 0.sp,
                 lineHeight = 20.sp,
             ),
         subtitle1 =
             DefaultTextStyle.copy(
                 fontSize = 16.sp,
                 fontWeight = FontWeight.W400,
-                letterSpacing = 0.15.sp,
+                letterSpacing = 0.sp,
                 lineHeight = 24.sp,
             ),
         subtitle2 =
             DefaultTextStyle.copy(
                 fontSize = 14.sp,
                 fontWeight = FontWeight.W500,
-                letterSpacing = 0.1.sp,
+                letterSpacing = 0.sp,
                 lineHeight = 24.sp,
             ),
         body1 =
             DefaultTextStyle.copy(
                 fontSize = 16.sp,
                 fontWeight = FontWeight.W400,
-                letterSpacing = 0.5.sp,
+                letterSpacing = 0.sp,
                 lineHeight = 24.sp,
             ),
         body2 =
             DefaultTextStyle.copy(
                 fontSize = 14.sp,
                 fontWeight = FontWeight.W400,
-                letterSpacing = 0.25.sp,
+                letterSpacing = 0.sp,
                 lineHeight = 20.sp,
             ),
         button =
             DefaultTextStyle.copy(
                 fontSize = 14.sp,
                 fontWeight = FontWeight.W500,
-                letterSpacing = 0.25.sp,
+                letterSpacing = 0.sp,
                 lineHeight = 14.sp,
             ),
         caption =
             DefaultTextStyle.copy(
                 fontSize = 12.sp,
                 fontWeight = FontWeight.W400,
-                letterSpacing = 0.4.sp,
+                letterSpacing = 0.sp,
                 lineHeight = 16.sp,
             ),
         overline =

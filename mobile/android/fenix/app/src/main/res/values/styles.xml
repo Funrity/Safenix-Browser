@@ -12,6 +12,8 @@
     </style>
 
     <style name="NormalThemeBase" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="android:fontFamily">@font/safenix_inter</item>
+        <item name="fontFamily">@font/safenix_inter</item>
         <item name="preferenceTheme">@style/PreferenceTheme</item>
         <item name="materialTimePickerTheme">@style/Normal.MaterialTimePicker</item>
         <item name="materialCalendarTheme">@style/MaterialCalendar</item>
@@ -562,7 +564,7 @@
     </style>
 
     <style name="PreferenceTheme" parent="PreferenceThemeOverlay.v14.Material">
-        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:fontFamily">@font/safenix_inter</item>
         <item name="switchPreferenceCompatStyle">@style/SwitchCompatPreferenceMaterialStyle</item>
     </style>
 

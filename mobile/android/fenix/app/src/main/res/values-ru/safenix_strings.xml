@@ -22,4 +22,15 @@
     <string name="safenix_sort">Сортировка</string>
     <string name="safenix_clear">Очистить</string>
     <string name="safenix_no_bookmarks">Нет закладок</string>
+    <string name="safenix_more_pages">Другие разделы</string>
+    <string name="safenix_recently_closed">Недавно закрытые</string>
+    <string name="safenix_reading_list">Список чтения</string>
+    <string name="safenix_add_to_reading_list">В список чтения</string>
+    <string name="safenix_reading_added">Добавлено в список чтения</string>
+    <string name="safenix_reading_failed">Не удалось добавить страницу</string>
+    <string name="safenix_frequent_empty">Здесь появятся часто посещаемые сайты</string>
+    <string name="safenix_closed_empty">Здесь появятся закрытые вкладки</string>
+    <string name="safenix_reading_empty">Выберите в меню «В список чтения», чтобы сохранить страницу</string>
+    <string name="safenix_move_up">Выше</string>
+    <string name="safenix_move_down">Ниже</string>
 </resources>
